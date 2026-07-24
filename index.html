@@ -43,20 +43,161 @@
 }
 
 [data-theme="glass"] {
-  --bg: rgba(255,255,255,.08);
-  --surface: rgba(255,255,255,.15);
-  --border: rgba(0,0,0,.025);
-  --text: #1a1a1e;
-  --text-secondary: #5e5e6a;
-  --primary: #524df0;
-  --primary-hover: #3f3ade;
-  --primary-light: rgba(82,77,240,.05);
-  --danger: #e64c66;
-  --danger-hover: #d43a54;
+  --bg: rgba(255,255,255,.03);
+  --surface: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.06);
+  --text: #e8e8f0;
+  --text-secondary: #8a8a9e;
+  --primary: #6c6af0;
+  --primary-hover: #5d5ae6;
+  --primary-light: rgba(108,106,240,.1);
+  --danger: #f06070;
+  --danger-hover: #e04c5c;
   --success: #10b981;
   --warning: #f59e0b;
-  --shadow: 0 2px 16px rgba(0,0,0,.025),0 0 0 .5px rgba(0,0,0,.02);
-  --shadow-lg: 0 8px 35px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.03);
+  --shadow: 0 2px 16px rgba(0,0,0,.15),0 0 0 .5px rgba(255,255,255,.06);
+  --shadow-lg: 0 8px 35px rgba(0,0,0,.25),0 0 0 .5px rgba(255,255,255,.08);
+}
+
+[data-theme="glass"] body {
+  background: #0d0d12;
+  background-attachment: fixed;
+}
+
+[data-theme="glass"] .header {
+  background: rgba(255,255,255,.04);
+  border-bottom: .5px solid rgba(255,255,255,.06);
+  backdrop-filter: blur(40px) saturate(1);
+  -webkit-backdrop-filter: blur(40px) saturate(1);
+}
+
+[data-theme="glass"] .sidebar {
+  background: rgba(255,255,255,.03);
+  border-right: .5px solid rgba(255,255,255,.05);
+  backdrop-filter: blur(40px) saturate(1);
+  -webkit-backdrop-filter: blur(40px) saturate(1);
+}
+
+[data-theme="glass"] .card {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+  box-shadow: 0 2px 24px rgba(0,0,0,.2),0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+[data-theme="glass"] .card:hover {
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 6px 36px rgba(108,106,240,.12),0 0 0 .5px rgba(108,106,240,.15),inset 0 1px 0 rgba(255,255,255,.3);
+  transform: translateY(-6px) scale(1.04);
+}
+
+[data-theme="glass"] .modal,
+[data-theme="glass"] .card-preview-popup {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+  box-shadow: 0 8px 48px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+[data-theme="glass"] .graph-header {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+}
+
+[data-theme="glass"] .graph-tooltip,
+[data-theme="glass"] .context-menu {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+  box-shadow: 0 4px 24px rgba(0,0,0,.25),0 0 0 .5px rgba(255,255,255,.07);
+}
+
+[data-theme="glass"] .auth-card {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+  box-shadow: 0 8px 48px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+[data-theme="glass"] .bulk-bar {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+}
+
+[data-theme="glass"] .folder-bulk-bar {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+}
+
+[data-theme="glass"] .toast {
+  backdrop-filter: blur(36px) saturate(1);
+  -webkit-backdrop-filter: blur(36px) saturate(1);
+}
+
+[data-theme="glass"] .modal-overlay {
+  background: rgba(0,0,0,.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-theme="glass"] .graph-overlay {
+  background: rgba(13,13,18,.75);
+  backdrop-filter: blur(30px) saturate(1);
+  -webkit-backdrop-filter: blur(30px) saturate(1);
+}
+
+[data-theme="glass"] .auth-page {
+  background: rgba(13,13,18,.4);
+  backdrop-filter: blur(24px) saturate(1);
+  -webkit-backdrop-filter: blur(24px) saturate(1);
+}
+
+[data-theme="glass"] .btn {
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(16px) saturate(1);
+  -webkit-backdrop-filter: blur(16px) saturate(1);
+  box-shadow: 0 1px 4px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.2);
+}
+
+[data-theme="glass"] .btn:hover {
+  background: rgba(255,255,255,.16);
+}
+
+[data-theme="glass"] .btn-primary {
+  background: var(--primary);
+  box-shadow: 0 2px 8px rgba(108,106,240,.25);
+}
+
+[data-theme="glass"] .btn-primary:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 3px 14px rgba(108,106,240,.35);
+}
+
+[data-theme="glass"] .btn-danger {
+  background: var(--danger);
+}
+
+[data-theme="glass"] .btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+[data-theme="glass"] .header-search input {
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.08);
+}
+
+[data-theme="glass"] .grouping-toggle {
+  background: rgba(255,255,255,.03);
+}
+
+[data-theme="glass"] .grouping-toggle button.active {
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 6px rgba(0,0,0,.15);
+}
+
+[data-theme="glass"] .manual-entry {
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(20px) saturate(1);
+  -webkit-backdrop-filter: blur(20px) saturate(1);
+  border-color: rgba(255,255,255,.06);
 }
 
 [data-theme="glass"] body {
