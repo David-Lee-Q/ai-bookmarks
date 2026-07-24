@@ -24,6 +24,79 @@
   --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
   --transition: 0.2s ease;
 }
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --text: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --primary: #818cf8;
+  --primary-hover: #6366f1;
+  --primary-light: #1e1b4b;
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --shadow: 0 1px 3px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+}
+
+[data-theme="glass"] {
+  --bg: rgba(255,255,255,.25);
+  --surface: rgba(255,255,255,.62);
+  --border: rgba(0,0,0,.06);
+  --text: #1a1d23;
+  --text-secondary: #5b6070;
+  --primary: #5c5fdf;
+  --primary-hover: #4a4dcf;
+  --primary-light: rgba(79,70,229,.08);
+  --danger: #e74c6f;
+  --danger-hover: #cf3a5c;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --shadow: 0 4px 16px rgba(0,0,0,.06),0 0 0 1px rgba(255,255,255,.4);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.08),0 0 0 1px rgba(255,255,255,.5);
+}
+
+[data-theme="glass"] body {
+  background: linear-gradient(135deg, #e8eaf6 0%, #f0dce4 50%, #dce8ec 100%);
+  background-attachment: fixed;
+}
+
+[data-theme="glass"] .header,
+[data-theme="glass"] .sidebar,
+[data-theme="glass"] .card,
+[data-theme="glass"] .modal,
+[data-theme="glass"] .card-preview-popup,
+[data-theme="glass"] .graph-header,
+[data-theme="glass"] .graph-tooltip,
+[data-theme="glass"] .context-menu,
+[data-theme="glass"] .toast,
+[data-theme="glass"] .auth-card,
+[data-theme="glass"] .bulk-bar,
+[data-theme="glass"] .folder-bulk-bar {
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+
+[data-theme="glass"] .modal-overlay {
+  background: rgba(0,0,0,.2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+[data-theme="glass"] .graph-overlay {
+  background: rgba(232,234,246,.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+[data-theme="glass"] .auth-page {
+  background: rgba(232,234,246,.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
 button{cursor:pointer;font-family:inherit;font-size:inherit}
@@ -259,6 +332,8 @@ input,textarea,select{font-family:inherit;font-size:inherit}
 .auth-card .auth-switch a{color:var(--primary);cursor:pointer;font-weight:500;text-decoration:none}
 .auth-card .auth-error{font-size:12px;color:var(--danger);min-height:18px;margin-top:-6px;margin-bottom:2px}
 .user-menu{display:flex;align-items:center;gap:8px;margin-left:auto;padding-left:12px;border-left:1px solid var(--border)}
+.theme-switcher{display:flex;align-items:center}
+.theme-switcher .btn{display:flex;align-items:center;justify-content:center;padding:5px}
 .user-menu .username{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}
 
 .graph-overlay{position:fixed;inset:0;background:rgba(248,249,250,.97);z-index:300;display:none;flex-direction:column}
@@ -320,6 +395,13 @@ input,textarea,select{font-family:inherit;font-size:inherit}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 12a9 9 0 0118 0"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
           <span class="btn-label">链接血缘</span>
         </button>
+        <div class="theme-switcher" id="themeSwitcher" title="切换主题">
+          <button class="btn btn-ghost btn-sm" onclick="Theme.cycle()" id="btnTheme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="themeIcon" style="width:16px;height:16px">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+        </div>
         <div class="user-menu" id="userMenu">
           <span class="username" id="userName"></span>
           <button class="btn btn-ghost btn-sm" onclick="Auth.logout()" title="退出登录">
@@ -529,6 +611,50 @@ const Auth = {
   logout() {
     localStorage.removeItem('bm_session');
     location.reload();
+  }
+};
+
+// ============ Theme ============
+const Theme = {
+  _themes: ['light', 'dark', 'glass'],
+
+  _labels: { light: '白天', dark: '黑夜', glass: '毛玻璃' },
+
+  _icons: {
+    light: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    dark: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
+    glass: '<rect x="2" y="2" width="20" height="20" rx="4" opacity=".5"/><circle cx="12" cy="12" r="4"/><line x1="2" y1="8" x2="22" y2="8" opacity=".3"/><line x1="2" y1="16" x2="22" y2="16" opacity=".3"/>'
+  },
+
+  get() {
+    return document.documentElement.getAttribute('data-theme') || 'light';
+  },
+
+  set(theme) {
+    if (!this._themes.includes(theme)) theme = 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('bm_theme', theme);
+    this._updateUI();
+  },
+
+  cycle() {
+    const current = this.get();
+    const idx = this._themes.indexOf(current);
+    const next = this._themes[(idx + 1) % this._themes.length];
+    this.set(next);
+  },
+
+  _updateUI() {
+    const theme = this.get();
+    const icon = document.getElementById('themeIcon');
+    const btn = document.getElementById('btnTheme');
+    if (icon) icon.innerHTML = this._icons[theme];
+    if (btn) btn.title = '主题：' + this._labels[theme] + ' - 点击切换';
+  },
+
+  init() {
+    const saved = localStorage.getItem('bm_theme') || 'light';
+    this.set(saved);
   }
 };
 
@@ -1162,6 +1288,7 @@ const App = {
   },
 
   init() {
+    Theme.init();
     const session = Auth.getSession();
     if (!session) { this._showAuth(); return; }
     this._startApp(session);
