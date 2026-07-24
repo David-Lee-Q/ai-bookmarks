@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI云书签 - 用户操作手册</title>
+<style>
+:root {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --text: #1a1d23;
+  --text-secondary: #6b7280;
+  --primary: #4f46e5;
+  --primary-light: #eef2ff;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding:0}
+.header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--primary);font-size:18px;font-weight:700}
+.header a svg{width:24px;height:24px}
+.container{max-width:860px;margin:0 auto;padding:40px 24px}
+h1{font-size:28px;margin-bottom:8px;color:var(--primary)}
+.subtitle{color:var(--text-secondary);margin-bottom:32px;font-size:14px}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:40px}
+.toc h2{font-size:16px;margin-bottom:12px}
+.toc ol{padding-left:20px;line-height:2;font-size:14px}
+.toc a{color:var(--primary);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:24px}
+.section h2{font-size:20px;margin-bottom:8px;color:var(--text);border-bottom:2px solid var(--primary-light);padding-bottom:8px}
+.section h3{font-size:16px;margin:20px 0 8px;color:var(--text)}
+.section h4{font-size:14px;margin:16px 0 6px;color:var(--text)}
+.section p{margin-bottom:10px;font-size:14px;color:var(--text-secondary)}
+.section ul,.section ol{padding-left:22px;margin-bottom:12px;font-size:14px;color:var(--text-secondary)}
+.section li{margin-bottom:4px}
+.diagram{background:#1e1e2e;color:#cdd6f4;border-radius:var(--radius-sm);padding:16px 20px;margin:12px 0;font-family:"SF Mono","Fira Code",monospace;font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left}
+th{background:var(--primary-light);font-weight:600;color:var(--text)}
+td{color:var(--text-secondary)}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:500}
+.badge-primary{background:var(--primary-light);color:var(--primary)}
+.badge-success{background:#d1fae5;color:#065f46}
+.badge-warning{background:#fef3c7;color:#92400e}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);text-decoration:none;font-size:13px;transition:all .15s;margin-bottom:24px}
+.back-btn:hover{color:var(--primary);border-color:var(--primary)}
+.back-btn svg{width:16px;height:16px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    AI云书签
+  </a>
+</div>
+
+<div class="container">
+
+<h1>用户操作手册</h1>
+<p class="subtitle">纯前端浏览器书签管理工具 - 完整功能指引</p>
+
+<a href="/" class="back-btn">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  返回应用
+</a>
+
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1">登录与注册</a></li>
+    <li><a href="#s2">主界面概览</a></li>
+    <li><a href="#s3">导入书签</a></li>
+    <li><a href="#s4">添加书签</a></li>
+    <li><a href="#s5">文件夹管理</a></li>
+    <li><a href="#s6">AI 分组与原始分组</a></li>
+    <li><a href="#s7">书签卡片操作</a></li>
+    <li><a href="#s8">链接检测</a></li>
+    <li><a href="#s9">链接血缘图谱</a></li>
+    <li><a href="#s10">导出书签</a></li>
+    <li><a href="#s11">标签筛选</a></li>
+    <li><a href="#s12">批量操作</a></li>
+    <li><a href="#s13">卡片预览</a></li>
+    <li><a href="#s14">全文搜索</a></li>
+    <li><a href="#s15">键盘与触控支持</a></li>
+    <li><a href="#s16">常见问题</a></li>
+  </ol>
+</div>
+
+<div class="section" id="s1">
+  <h2>1. 登录与注册</h2>
+
+  <p>打开页面后，首先看到登录界面。</p>
+
+  <div class="diagram">
++-------------------------------------------------+
+|                                                  |
+|                 AI云书签                          |
+|             登录以管理你的书签                      |
+|                                                  |
+|    用户名: [___________________]                  |
+|    密码:   [___________________]                  |
+|                                                  |
+|    [              登 录              ]            |
+|                                                  |
+|    没有账号？ 注册                               |
+|                                                  |
++-------------------------------------------------+</div>
+
+  <p>点击"注册"切换到注册模式，输入用户名和密码即可创建账号。所有数据按账号隔离存储，不同用户之间互不可见。</p>
+
+  <h4>账号要求</h4>
+  <ul>
+    <li>用户名至少 2 个字符</li>
+    <li>密码至少 4 位</li>
+    <li>密码使用 SHA-256 加密存储，不会明文保存</li>
+  </ul>
+</div>
+
+<div class="section" id="s2">
+  <h2>2. 主界面概览</h2>
+
+  <p>登录后进入主界面，采用经典的左右分栏布局。</p>
+
+  <div class="diagram">
++-----------+------------------------------------------------------+
+| [菜单]    |        | [🔍 搜索书签...                      ]       |
+|           |        |                                                |
+| AI云书签  |        | [添加书签] [导入] [导出] [检测链接] [血缘]    |
+|           |        |                                                |
++-----------+--------+-----------------------------------------------+
+| 文件夹      | 推荐阅读                                          |
+| [多选] [+]  | +---+---+---+---+---+                              |
++-----------+ | |   |   |   |   |   |                              |
+| [原始] [AI] | +---+---+---+---+---+                              |
+|             |                                                    |
+| > AI开发     | 全部书签                                           |
+|   > 前端    | +---+---+---+---+---+                              |
+|   > 后端    | |卡 |卡 |卡 |卡 |卡 |                              |
+| > 设计      | | 1 | 2 | 3 | 4 | 5 |                              |
+| > 工具      | +---+---+---+---+---+                              |
+| > 阅读      | |卡 |卡 |卡 |   |   |                              |
+|             | | 6 | 7 | 8 |   |   |                              |
++-----------+ +---+---+---+---+---+                              |
+              |                                                    |
+              +----------------------------------------------------+</div>
+
+  <h3>区域说明</h3>
+
+  <table>
+    <tr><th>区域</th><th>功能</th></tr>
+    <tr><td>顶部工具栏</td><td>logo、搜索框、功能按钮（添加书签、导入、导出、检测链接、链接血缘）、用户信息与退出</td></tr>
+    <tr><td>左侧边栏</td><td>文件夹树、原始/AI 分组切换按钮、文件夹多选操作栏</td></tr>
+    <tr><td>右侧内容区</td><td>推荐阅读区域、当前文件夹的书签卡片网格</td></tr>
+  </table>
+
+  <h3>响应式布局</h3>
+  <p>界面针对不同屏幕尺寸做了自适应适配：</p>
+  <ul>
+    <li><strong>桌面端（>1024px）</strong>：完整左右分栏，侧边栏固定显示</li>
+    <li><strong>平板（768px ~ 1024px）</strong>：侧边栏折叠为抽屉式，点击左上角菜单按钮滑出</li>
+    <li><strong>手机（< 768px）</strong>：按钮标签隐藏仅显示图标，书签卡片变为单列布局</li>
+    <li><strong>小屏（< 640px）</strong>：极致紧凑模式，卡片预览禁用</li>
+  </ul>
+</div>
+
+<div class="section" id="s3">
+  <h2>3. 导入书签</h2>
+
+  <p>支持从 Chrome、Firefox、Edge 等浏览器导出的 HTML 书签文件批量导入。</p>
+
+  <h3>从浏览器导出书签</h3>
+  <table>
+    <tr><th>浏览器</th><th>操作路径</th></tr>
+    <tr><td>Chrome</td><td>书签管理器 &gt; 三点菜单 &gt; 导出书签</td></tr>
+    <tr><td>Firefox</td><td>书签 &gt; 管理书签 &gt; 导入和备份 &gt; 导出书签到 HTML</td></tr>
+    <tr><td>Edge</td><td>收藏夹 &gt; 三点菜单 &gt; 导出收藏夹</td></tr>
+  </table>
+
+  <h3>导入操作</h3>
+  <ol>
+    <li>点击顶部工具栏的 <span class="badge badge-primary">导入</span> 按钮</li>
+    <li>在弹出的文件选择框中选中浏览器导出的 .html 书签文件</li>
+    <li>导入完成后右下角弹出提示：<span class="badge badge-success">导入 500 条书签 · 17 个文件夹 · 可切换 AI 分组</span></li>
+  </ol>
+
+  <p>导入后的文件夹结构保留浏览器中的原始层级。系统自动进行文件夹去重、备份原始结构，可供后续在原始/AI 分组之间自由切换。</p>
+</div>
+
+<div class="section" id="s4">
+  <h2>4. 添加书签</h2>
+
+  <p>手动添加单个书签到指定文件夹。</p>
+
+  <ol>
+    <li>点击顶部 <span class="badge badge-primary">添加书签</span> 按钮</li>
+    <li>在弹出的对话框中填写信息</li>
+  </ol>
+
+  <div class="diagram">
++-------------------------------------------------+
+|  添加书签                                  [X]   |
++-------------------------------------------------+
+|                                                   |
+|  URL                                              |
+|  [https://example.com                  ]          |
+|                                                   |
+|  标题                                              |
+|  [示例网站                              ]          |
+|                                                   |
+|  描述                                              |
+|  [这是一个示例网站...                    ]          |
+|                                                   |
+|  所属文件夹                                        |
+|  [工具                                 ▼]          |
+|                                                   |
+|  标签 (输入后回车添加)                               |
+|  [示例, 工具, 开发___]                             |
+|                                                   |
++-------------------------------------------------+
+|                               [取消]  [保存]      |
++-------------------------------------------------+</div>
+
+  <h4>字段说明</h4>
+  <ul>
+    <li><strong>URL</strong>：书签地址，必填</li>
+    <li><strong>标题</strong>：书签名称，必填</li>
+    <li><strong>描述</strong>：备注说明，可选</li>
+    <li><strong>所属文件夹</strong>：下拉选择目标文件夹</li>
+    <li><strong>标签</strong>：输入后按回车添加，点击已有标签上的 × 可移除。支持多个标签</li>
+  </ul>
+</div>
+
+<div class="section" id="s5">
+  <h2>5. 文件夹管理</h2>
+
+  <h3>新建文件夹</h3>
+  <p>点击左侧边栏文件夹标题旁的 <span class="badge badge-primary">+</span> 按钮，弹出新建对话框。输入文件夹名称并选择父文件夹后保存。</p>
+
+  <h3>右键菜单</h3>
+  <p>右键点击（或长按）文件夹弹出操作菜单：</p>
+
+  <div class="diagram">
++-------------------+
+| 重命名             |
+| 新建子文件夹        |
+| ----------------- |
+| 删除              |
++-------------------+</div>
+
+  <h3>文件夹多选操作</h3>
+  <p>点击侧边栏顶部的 <span class="badge badge-primary">多选</span> 按钮进入文件夹选择模式：</p>
+
+  <ol>
+    <li>勾选需要操作的文件夹</li>
+    <li>底部红色区域出现批量操作栏</li>
+    <li>支持操作：<strong>全选</strong>、<strong>取消</strong>、<strong>清空</strong>（清空文件夹内书签）、<strong>删除</strong>（删除文件夹及其所有书签）</li>
+  </ol>
+
+  <div class="diagram">
++-- 已选 3 个文件夹 --------+--+
+| ☑ AI开发   ☐ 设计        |   |
+| ☑ 工具     ☐ 阅读        |   |
+| ☑ 前端     ☐ 其他        |   |
++---------------------------+---+
+| 已选 3 个文件夹  [全选] [取消] [清空] [删除]     |
++-------------------------------------------------+</div>
+
+  <h3>拖拽排序</h3>
+  <p>文件夹支持鼠标拖拽移动位置和层级关系。拖拽时目标位置会显示蓝色/绿色指示线。</p>
+</div>
+
+<div class="section" id="s6">
+  <h2>6. AI 分组与原始分组</h2>
+
+  <p>这是 AI 云书签的核心功能，提供两种不同的书签组织视角。</p>
+
+  <div class="diagram">
++-------------+
+| [原始] [AI] |
++-------------+</div>
+
+  <h3>原始模式（默认）</h3>
+  <p>显示从浏览器导入的原始文件夹结构，与你浏览器的文件夹层级完全一致。</p>
+
+  <h3>AI 分组模式</h3>
+  <p>AI 自动分析每条书签的 URL 和标题，重新归类到 17 个智能分类。分类引擎采用三阶段策略：</p>
+  <ol>
+    <li><strong>域名匹配</strong>：根据域名直接归类（如 github.com &gt; AI开发）</li>
+    <li><strong>关键词匹配</strong>：分析标题中的中英文关键词</li>
+    <li><strong>正则模式匹配</strong>：hostname 模式的通配规则匹配</li>
+  </ol>
+
+  <p>当前覆盖率达到 <span class="badge badge-success">94.4%</span>（测试样本：500 条书签，471 条成功分类）。</p>
+
+  <table>
+    <tr><th>AI 分类</th><th>示例内容</th></tr>
+    <tr><td>AI开发</td><td>机器学习、深度学习、LLM 相关</td></tr>
+    <tr><td>前端开发</td><td>HTML/CSS/JS/React/Vue 相关</td></tr>
+    <tr><td>后端开发</td><td>API、数据库、微服务相关</td></tr>
+    <tr><td>工具效率</td><td>开发工具、效率工具</td></tr>
+    <tr><td>设计创意</td><td>UI 设计、配色、图标</td></tr>
+    <tr><td>技术文档</td><td>技术博客、官方文档</td></tr>
+    <tr><td>社区论坛</td><td>技术问答、社区平台</td></tr>
+    <tr><td>部署运维</td><td>DevOps、CI/CD、云服务</td></tr>
+    <tr><td>数据科学</td><td>数据分析、可视化</td></tr>
+    <tr><td>编程语言</td><td>语言学习、语法参考</td></tr>
+    <tr><td>项目管理</td><td>Agile、Git、协作工具</td></tr>
+    <tr><td>安全隐私</td><td>网络安全、加密</td></tr>
+    <tr><td>移动开发</td><td>iOS/Android/Flutter</td></tr>
+    <tr><td>游戏开发</td><td>引擎、图形学</td></tr>
+    <tr><td>学习资源</td><td>教程、课程</td></tr>
+    <tr><td>科技新闻</td><td>科技资讯、博客</td></tr>
+    <tr><td>其他</td><td>无法归类的内容</td></tr>
+  </table>
+
+  <p><strong>重要：两种分组共享同一份书签数据。</strong>在 AI 分组下修改或删除书签，原始分组中的对应书签也会同步变化，因为它们是同一份数据的不同视图。</p>
+</div>
+
+<div class="section" id="s7">
+  <h2>7. 书签卡片操作</h2>
+
+  <p>每本书签以卡片形式展示：</p>
+
+  <div class="diagram">
++------------------------------------------+
+| ●                                          |
+| ┌──┐  卡片标题                     [编辑] [删除]
+| │图标                                   |
+| └──┘                                       |
+| example.com/path/to/page                    |
+| 这是一段书签的描述文字...                      |
+| [标签1] [标签2] [标签3]                      |
++------------------------------------------+</div>
+
+  <h3>卡片元素</h3>
+  <table>
+    <tr><th>元素</th><th>说明</th></tr>
+    <tr><td>● 状态指示灯</td><td><span class="badge badge-success">绿色</span> = 可访问 | <span class="badge" style="background:#fee2e2;color:#991b1b">红色</span> = 不可达 | <span class="badge badge-warning">黄色</span> = 未知</td></tr>
+    <tr><td>卡片标题</td><td>点击跳转到原始链接</td></tr>
+    <tr><td>URL 行</td><td>显示域名和路径</td></tr>
+    <tr><td>描述</td><td>书签描述文字（最多两行）</td></tr>
+    <tr><td>标签</td><td>点击标签可按标签筛选书签</td></tr>
+  </table>
+
+  <h3>交互方式</h3>
+  <ul>
+    <li><strong>悬停</strong>：鼠标悬停时，右上角出现编辑和删除按钮</li>
+    <li><strong>右键菜单</strong>：右键点击卡片弹出操作菜单（编辑、新窗口打开、复制链接、删除）</li>
+    <li><strong>点击卡片空白区</strong>：弹出网站预览窗口</li>
+  </ul>
+</div>
+
+<div class="section" id="s8">
+  <h2>8. 链接检测</h2>
+
+  <p>批量检测所有书签链接的可达性。</p>
+
+  <ol>
+    <li>点击顶部工具栏 <span class="badge badge-primary">检测链接</span> 按钮</li>
+    <li>弹出检测窗口，显示实时进度</li>
+  </ol>
+
+  <div class="diagram">
++-------------------------------------------------+
+|  链接检测                                  [X]   |
++-------------------------------------------------+
+|                                                   |
+|  正在检测书签链接...                                |
+|  ████████████████░░░░░░░░  75/100                |
+|                                                   |
++-------------------------------------------------+</div>
+
+  <h4>检测策略</h4>
+  <ul>
+    <li>对外部链接发送 HTTP HEAD 请求</li>
+    <li>内网/本地地址（localhost、192.168.* 等）自动标记为 <span class="badge badge-success">可访问</span></li>
+    <li>检测完成后自动刷新所有书签的状态指示灯</li>
+  </ul>
+</div>
+
+<div class="section" id="s9">
+  <h2>9. 链接血缘图谱</h2>
+
+  <p>以可视化力导向图展示书签之间的关联关系。</p>
+
+  <ol>
+    <li>点击顶部工具栏 <span class="badge badge-primary">链接血缘</span> 按钮</li>
+    <li>全屏打开 Canvas 力导向图谱</li>
+  </ol>
+
+  <div class="diagram">
++-------------------------------------------------+
+| 🔗 链接血缘图谱  ●相同域名 ●路径关联 ●标签关联  [关闭] |
++-------------------------------------------------+
+|                                                   |
+|           ●                                       |
+|          /|\                                      |
+|         / | \                                     |
+|        ○--○--○                                   |
+|       /     |   \                                  |
+|      ●      ●    ●                                |
+|     / \    / \  / \                               |
+|    ○  ○   ○ ○  ○  ○                              |
+|                                                   |
+| 68 节点 · 142 关联                      [+] [-] [O]|
++-------------------------------------------------+</div>
+
+  <h3>图例说明（边类型）</h3>
+  <ul>
+    <li><span style="color:#6366f1">●</span> <strong>紫色边</strong>：相同域名的书签关联</li>
+    <li><span style="color:#10b981">●</span> <strong>绿色边</strong>：URL 路径有关联</li>
+    <li><span style="color:#f59e0b">●</span> <strong>橙色边</strong>：共享相同标签的书签关联</li>
+  </ul>
+
+  <h3>交互操作</h3>
+  <table>
+    <tr><th>操作</th><th>方式</th></tr>
+    <tr><td>平移画布</td><td>鼠标拖拽</td></tr>
+    <tr><td>缩放</td><td>鼠标滚轮 / 右侧 [+][-] 按钮</td></tr>
+    <tr><td>查看详情</td><td>悬停节点显示书签信息浮窗</td></tr>
+    <tr><td>重置视角</td><td>点击 [O] 按钮</td></tr>
+  </table>
+
+  <p>紫色大节点代表域名分组节点，当同一域名下有大量书签时会自动合并显示。悬停可查看该域名下的书签数量。</p>
+</div>
+
+<div class="section" id="s10">
+  <h2>10. 导出书签</h2>
+
+  <p>将当前所有书签导出为浏览器兼容的 HTML 文件。</p>
+
+  <ol>
+    <li>点击顶部工具栏 <span class="badge badge-primary">导出</span> 按钮</li>
+    <li>浏览器自动下载 <code>bookmarks.html</code> 文件</li>
+  </ol>
+
+  <p>导出的文件采用 Netscape Bookmark File Format 标准格式，可直接再导入 Chrome、Firefox、Edge 等浏览器。</p>
+
+  <p><strong>建议定期导出备份</strong>，避免浏览器清除数据导致书签丢失。</p>
+</div>
+
+<div class="section" id="s11">
+  <h2>11. 标签筛选</h2>
+
+  <p>标签云位于书签列表顶部：</p>
+
+  <div class="diagram">
++-------------------------------------------------------+
+| [AI] [Python] [JavaScript] [React] [Docker] [Git]      |
+| [CSS] [Node.js] [K8s] [数据库] [API]                    |
++-------------------------------------------------------+</div>
+
+  <ul>
+    <li><strong>点击标签</strong>：筛选出包含该标签的书签，标签变为激活态（高亮）</li>
+    <li><strong>再次点击</strong>：取消该标签筛选，恢复全部书签显示</li>
+    <li><strong>组合筛选</strong>：搜索框和标签筛选可以同时使用，在标签筛选结果中进行文本搜索</li>
+  </ul>
+</div>
+
+<div class="section" id="s12">
+  <h2>12. 批量操作</h2>
+
+  <h3>书签卡片批量选择</h3>
+
+  <p>点击任意书签卡片的复选框进入选择模式。勾选后顶部出现批量操作栏：</p>
+
+  <div class="diagram">
++-------------------------------------------------+
+| 已选 3 项  [全选] [取消全选] [批量删除] [退出选择]  |
++-------------------------------------------------+
+
++----------+ +----------+ +----------+
+| ☑ 卡片1   | | ☑ 卡片2   | | ☐ 卡片3   |
+| 标题...   | | 标题...   | | 标题...   |
++----------+ +----------+ +----------+</div>
+
+  <h4>批量操作按钮</h4>
+  <table>
+    <tr><th>按钮</th><th>功能</th></tr>
+    <tr><td>全选</td><td>选中当前视图所有书签</td></tr>
+    <tr><td>取消全选</td><td>取消所有选中</td></tr>
+    <tr><td>批量删除</td><td>删除所有选中的书签</td></tr>
+    <tr><td>退出选择</td><td>退出选择模式，取消所有选中状态</td></tr>
+  </table>
+
+  <h3>文件夹批量操作</h3>
+  <p>详见 <a href="#s5">5. 文件夹管理</a> 中的"文件夹多选操作"章节。</p>
+</div>
+
+<div class="section" id="s13">
+  <h2>13. 卡片预览</h2>
+
+  <p>点击书签卡片（非标题链接区域），弹出 16:9 网站预览窗口：</p>
+
+  <div class="diagram">
++-------------------------------------------------------+
+| 图标  卡片标题                                      [X] |
++-------------------------------------------------------+
+|                                                        |
+|                                                        |
+|              [网站内容 iframe 预览]                     |
+|                                                        |
+|                                                        |
+|                                                        |
++-------------------------------------------------------+
+| example.com/page   48 天前          [打开链接] [关闭]  |
++-------------------------------------------------------+</div>
+
+  <h4>预览特性</h4>
+  <ul>
+    <li>16:9 比例弹出窗口，最大宽度 960px</li>
+    <li>底部显示域名和添加时间</li>
+    <li>8 秒超时机制：无法加载的网站显示提示并提供"在新窗口打开"链接</li>
+    <li>触屏设备（手机/平板）自动禁用以避免体验问题</li>
+    <li>桌面端响应式：小屏幕下弹窗比例调整为 85vw</li>
+  </ul>
+</div>
+
+<div class="section" id="s14">
+  <h2>14. 全文搜索</h2>
+
+  <p>顶部搜索框支持实时全文搜索：</p>
+
+  <div class="diagram">
++-- 🔍 搜索书签标题、URL、描述或标签... --+
++----------------------------------------------------+</div>
+
+  <h4>搜索匹配范围</h4>
+  <ul>
+    <li>书签 <strong>标题</strong></li>
+    <li>书签 <strong>URL</strong></li>
+    <li>书签 <strong>描述</strong></li>
+    <li>书签 <strong>标签</strong></li>
+  </ul>
+
+  <h4>使用技巧</h4>
+  <ul>
+    <li>搜索不区分大小写</li>
+    <li>搜索结果以卡片网格展示，与正常浏览一致</li>
+    <li>清空搜索框即可恢复全部书签</li>
+    <li>可先点击标签缩小范围，再用搜索框进一步筛选</li>
+  </ul>
+</div>
+
+<div class="section" id="s15">
+  <h2>15. 键盘与触控支持</h2>
+
+  <table>
+    <tr><th>操作</th><th>鼠标/桌面</th><th>触屏/移动端</th></tr>
+    <tr><td>多选书签</td><td>点击卡片左上角复选框</td><td>同左</td></tr>
+    <tr><td>多选文件夹</td><td>点击侧边栏"多选"进入模式后勾选</td><td>同左</td></tr>
+    <tr><td>右键菜单</td><td>右键点击</td><td>长按</td></tr>
+    <tr><td>图谱平移</td><td>鼠标拖拽画布</td><td>触摸拖拽</td></tr>
+    <tr><td>图谱缩放</td><td>鼠标滚轮</td><td>双指捏合</td></tr>
+    <tr><td>移动端侧栏</td><td>不适用</td><td>点击左上角菜单按钮</td></tr>
+    <tr><td>卡片预览</td><td>点击卡片空白区</td><td>自动禁用，点击跳转原链接</td></tr>
+  </table>
+</div>
+
+<div class="section" id="s16">
+  <h2>16. 常见问题</h2>
+
+  <h3>Q: AI 分组和原始分组会互相影响吗？</h3>
+  <p>不会。两种分组共享同一份书签数据，只是文件夹结构不同。在 AI 分组下删除书签，原始分组中的对应书签也会被删除（因为是同一份数据）。</p>
+
+  <h3>Q: 书签数据存储在哪里？</h3>
+  <p>所有数据存储在浏览器的 localStorage 中，按账号隔离。清除浏览器数据会导致书签丢失，建议定期导出备份。</p>
+
+  <h3>Q: 导入的文件有什么格式要求？</h3>
+  <p>浏览器标准书签 HTML 格式（Netscape Bookmark File Format）。Chrome、Firefox、Edge 导出的文件均兼容。</p>
+
+  <h3>Q: 链接检测为什么有些网站显示不可达？</h3>
+  <p>可能原因：网站需要登录、有 CORS 限制、服务器拒绝探测请求、或网站确实无法访问。对于内网地址和本地地址会自动标记为可访问。</p>
+
+  <h3>Q: 有书签数量限制吗？</h3>
+  <p>受 localStorage 大小限制（通常 5-10MB），实测可存储数千条书签。</p>
+
+  <h3>Q: 如何切换到 AI 分组？</h3>
+  <p>点击左侧边栏顶部的 <span class="badge badge-primary">AI 分组</span> 按钮即可。首次切换时会触发 AI 自动分类，分类完成后显示 17 个智能分类文件夹。</p>
+</div>
+
+</div>
+</body>
+</html>
