@@ -25,7 +25,6 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding:0}
 .header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
 .header a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--primary);font-size:18px;font-weight:700}
-.header a svg{width:24px;height:24px}
 .container{max-width:860px;margin:0 auto;padding:40px 24px}
 h1{font-size:28px;margin-bottom:8px;color:var(--primary)}
 .subtitle{color:var(--text-secondary);margin-bottom:32px;font-size:14px}
@@ -41,7 +40,51 @@ h1{font-size:28px;margin-bottom:8px;color:var(--primary)}
 .section p{margin-bottom:10px;font-size:14px;color:var(--text-secondary)}
 .section ul,.section ol{padding-left:22px;margin-bottom:12px;font-size:14px;color:var(--text-secondary)}
 .section li{margin-bottom:4px}
-.diagram{background:#1e1e2e;color:#cdd6f4;border-radius:var(--radius-sm);padding:16px 20px;margin:12px 0;font-family:"SF Mono","Fira Code",monospace;font-size:12px;line-height:1.5;overflow-x:auto;white-space:pre}
+
+/* ---- visual mockup diagrams ---- */
+.mockup{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);margin:16px 0;overflow:hidden}
+.mockup-topbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);font-size:12px;color:var(--text-secondary)}
+.mockup-topbar .dot{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.mockup-body{padding:16px}
+.mockup-body.compact{padding:12px}
+.mockup-row{display:flex;gap:10px;flex-wrap:wrap}
+.mockup-col{flex:1;min-width:120px}
+.mockup-box{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:10px 14px;text-align:center;font-size:12px;color:var(--text-secondary);min-height:40px;display:flex;align-items:center;justify-content:center}
+.mockup-box.primary{border-color:var(--primary);border-style:solid;color:var(--primary);font-weight:600;background:var(--primary-light)}
+.mockup-box.danger{border-color:var(--danger);border-style:solid;color:var(--danger);font-weight:600;background:#fef2f2}
+.mockup-box.solid{background:var(--primary);color:#fff;border:none;font-weight:600}
+.mockup-box.warn{border-color:var(--warning);border-style:solid;color:#92400e;background:#fef3c7}
+.mockup-label{font-size:11px;color:var(--text-secondary);margin-top:4px;text-align:center}
+.mockup-sep{width:100%;height:1px;background:var(--border);margin:8px 0}
+.mockup-sidebar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;min-width:140px;flex-shrink:0}
+.mockup-sidebar .stitle{font-size:11px;color:var(--text-secondary);font-weight:600;margin-bottom:6px}
+.mockup-sidebar .item{padding:5px 8px;border-radius:4px;font-size:11px;color:var(--text);cursor:pointer;margin:2px 0;display:flex;align-items:center;gap:4px}
+.mockup-sidebar .item.active{background:var(--primary-light);color:var(--primary);font-weight:500}
+.mockup-sidebar .item.sub{padding-left:16px}
+.mockup-content{flex:1;min-width:200px}
+.mockup-content .grid{display:flex;gap:8px;flex-wrap:wrap}
+.mockup-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:8px 10px;width:100px;font-size:10px;display:flex;flex-direction:column;gap:4px}
+.mockup-card .ctitle{font-weight:600;font-size:11px;color:var(--text)}
+.mockup-card .curl{font-size:9px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mockup-card .ctags{display:flex;gap:3px;flex-wrap:wrap}
+.mockup-card .ctag{padding:1px 5px;background:var(--primary-light);color:var(--primary);border-radius:8px;font-size:9px}
+.mockup-toggle{display:flex;background:var(--bg);border-radius:4px;padding:2px;margin:8px 0}
+.mockup-toggle span{flex:1;text-align:center;padding:4px 8px;border-radius:3px;font-size:11px;cursor:pointer;color:var(--text-secondary)}
+.mockup-toggle span.on{background:var(--surface);color:var(--primary);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mockup-input{width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:4px;font-size:11px;margin:4px 0}
+.mockup-btn{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--border);border-radius:4px;font-size:11px;background:var(--surface);color:var(--text)}
+.mockup-btn.prim{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mockup-btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.mockup-status{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.mockup-status.green{background:var(--success)}
+.mockup-status.red{background:var(--danger)}
+.mockup-status.yellow{background:var(--warning)}
+.mockup-icon{width:14px;height:14px;border-radius:3px;background:var(--border);flex-shrink:0}
+.mockup-icon.blue{background:var(--primary)}
+.mockup-icon.green{background:var(--success)}
+.mockup-icon.amber{background:var(--warning)}
+.fig-label{font-size:11px;color:var(--primary);font-weight:600;margin-bottom:4px}
+
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
 th,td{border:1px solid var(--border);padding:10px 14px;text-align:left}
 th{background:var(--primary-light);font-weight:600;color:var(--text)}
@@ -52,14 +95,13 @@ td{color:var(--text-secondary)}
 .badge-warning{background:#fef3c7;color:#92400e}
 .back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);text-decoration:none;font-size:13px;transition:all .15s;margin-bottom:24px}
 .back-btn:hover{color:var(--primary);border-color:var(--primary)}
-.back-btn svg{width:16px;height:16px}
 </style>
 </head>
 <body>
 
 <div class="header">
   <a href="/">
-    <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" style="width:24px;height:24px"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
     AI云书签
   </a>
 </div>
@@ -70,7 +112,7 @@ td{color:var(--text-secondary)}
 <p class="subtitle">纯前端浏览器书签管理工具 - 完整功能指引</p>
 
 <a href="/" class="back-btn">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="15 18 9 12 15 6"/></svg>
   返回应用
 </a>
 
@@ -98,23 +140,27 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s1">
   <h2>1. 登录与注册</h2>
-
   <p>打开页面后，首先看到登录界面。</p>
 
-  <div class="diagram">
-+-------------------------------------------------+
-|                                                  |
-|                 AI云书签                          |
-|             登录以管理你的书签                      |
-|                                                  |
-|    用户名: [___________________]                  |
-|    密码:   [___________________]                  |
-|                                                  |
-|    [              登 录              ]            |
-|                                                  |
-|    没有账号？ 注册                               |
-|                                                  |
-+-------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 登录页</div>
+    <div class="mockup-body">
+      <div style="max-width:320px;margin:0 auto;background:var(--surface);border-radius:8px;padding:24px;border:1px solid var(--border);text-align:center">
+        <div style="font-size:18px;font-weight:700;color:var(--primary);margin-bottom:4px">AI云书签</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:18px">登录以管理你的书签</div>
+        <div style="text-align:left;margin-bottom:10px">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px">用户名</div>
+          <input class="mockup-input" placeholder="输入用户名" style="margin:0">
+        </div>
+        <div style="text-align:left;margin-bottom:10px">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px">密码</div>
+          <input class="mockup-input" type="password" placeholder="输入密码" style="margin:0">
+        </div>
+        <div class="mockup-box solid" style="margin-top:12px;padding:8px">登 录</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:12px">没有账号？<span style="color:var(--primary);cursor:pointer;font-weight:500">注册</span></div>
+      </div>
+    </div>
+  </div>
 
   <p>点击"注册"切换到注册模式，输入用户名和密码即可创建账号。所有数据按账号隔离存储，不同用户之间互不可见。</p>
 
@@ -128,34 +174,62 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s2">
   <h2>2. 主界面概览</h2>
-
   <p>登录后进入主界面，采用经典的左右分栏布局。</p>
 
-  <div class="diagram">
-+-----------+------------------------------------------------------+
-| [菜单]    |        | [🔍 搜索书签...                      ]       |
-|           |        |                                                |
-| AI云书签  |        | [添加书签] [导入] [导出] [检测链接] [血缘]    |
-|           |        |                                                |
-+-----------+--------+-----------------------------------------------+
-| 文件夹      | 推荐阅读                                          |
-| [多选] [+]  | +---+---+---+---+---+                              |
-+-----------+ | |   |   |   |   |   |                              |
-| [原始] [AI] | +---+---+---+---+---+                              |
-|             |                                                    |
-| > AI开发     | 全部书签                                           |
-|   > 前端    | +---+---+---+---+---+                              |
-|   > 后端    | |卡 |卡 |卡 |卡 |卡 |                              |
-| > 设计      | | 1 | 2 | 3 | 4 | 5 |                              |
-| > 工具      | +---+---+---+---+---+                              |
-| > 阅读      | |卡 |卡 |卡 |   |   |                              |
-|             | | 6 | 7 | 8 |   |   |                              |
-+-----------+ +---+---+---+---+---+                              |
-              |                                                    |
-              +----------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 主界面布局</div>
+    <div class="mockup-body compact">
+      <div class="mockup-row" style="margin-bottom:8px">
+        <div class="mockup-box" style="flex:.6;min-width:0;padding:6px;font-size:10px;border-radius:4px">[菜单] AI云书签</div>
+        <div class="mockup-box" style="flex:1;min-width:0;padding:6px;font-size:10px;border-radius:4px">🔍 搜索书签标题、URL、描述或标签...</div>
+        <div class="mockup-box" style="flex:1;min-width:0;padding:6px;font-size:10px;border-radius:4px">[添加] [导入] [导出] [检测] [血缘] 用户</div>
+      </div>
+      <div class="mockup-row">
+        <div class="mockup-sidebar" style="flex:.8">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="stitle">文件夹</span>
+            <span style="font-size:10px;color:var(--primary)">多选 +</span>
+          </div>
+          <div class="mockup-toggle" style="margin-bottom:8px">
+            <span class="on">原始</span><span>AI</span>
+          </div>
+          <div class="item active">> AI开发</div>
+          <div class="item sub" style="color:var(--primary)">前端</div>
+          <div class="item sub">后端</div>
+          <div class="item">> 工具</div>
+          <div class="item">> 设计</div>
+          <div class="item">> 阅读</div>
+        </div>
+        <div class="mockup-content" style="flex:2">
+          <div class="fig-label">推荐阅读</div>
+          <div class="grid" style="margin-bottom:10px">
+            <div class="mockup-card"><div class="ctitle">文章标题</div><div class="curl">site.com/path</div></div>
+            <div class="mockup-card"><div class="ctitle">资源名称</div><div class="curl">docs.example.com</div></div>
+            <div class="mockup-card"><div class="ctitle">技术文档</div><div class="curl">github.com/repo</div></div>
+          </div>
+          <div class="fig-label">全部书签</div>
+          <div class="grid">
+            <div class="mockup-card" style="position:relative">
+              <div style="display:flex;align-items:center;gap:4px"><span class="mockup-status green"></span><span class="mockup-icon blue"></span><span class="ctitle">卡片1</span></div>
+              <div class="curl">site.com/page</div>
+              <div class="ctags"><span class="ctag">标签</span></div>
+            </div>
+            <div class="mockup-card" style="position:relative">
+              <div style="display:flex;align-items:center;gap:4px"><span class="mockup-status green"></span><span class="mockup-icon blue"></span><span class="ctitle">卡片2</span></div>
+              <div class="curl">site2.com/link</div>
+              <div class="ctags"><span class="ctag">标签</span><span class="ctag">标签</span></div>
+            </div>
+            <div class="mockup-card" style="position:relative">
+              <div style="display:flex;align-items:center;gap:4px"><span class="mockup-status yellow"></span><span class="mockup-icon blue"></span><span class="ctitle">卡片3</span></div>
+              <div class="curl">site3.com/other</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <h3>区域说明</h3>
-
   <table>
     <tr><th>区域</th><th>功能</th></tr>
     <tr><td>顶部工具栏</td><td>logo、搜索框、功能按钮（添加书签、导入、导出、检测链接、链接血缘）、用户信息与退出</td></tr>
@@ -166,16 +240,15 @@ td{color:var(--text-secondary)}
   <h3>响应式布局</h3>
   <p>界面针对不同屏幕尺寸做了自适应适配：</p>
   <ul>
-    <li><strong>桌面端（>1024px）</strong>：完整左右分栏，侧边栏固定显示</li>
+    <li><strong>桌面端（&gt;1024px）</strong>：完整左右分栏，侧边栏固定显示</li>
     <li><strong>平板（768px ~ 1024px）</strong>：侧边栏折叠为抽屉式，点击左上角菜单按钮滑出</li>
-    <li><strong>手机（< 768px）</strong>：按钮标签隐藏仅显示图标，书签卡片变为单列布局</li>
-    <li><strong>小屏（< 640px）</strong>：极致紧凑模式，卡片预览禁用</li>
+    <li><strong>手机（&lt;768px）</strong>：按钮标签隐藏仅显示图标，书签卡片变为单列布局</li>
+    <li><strong>小屏（&lt;640px）</strong>：极致紧凑模式，卡片预览禁用</li>
   </ul>
 </div>
 
 <div class="section" id="s3">
   <h2>3. 导入书签</h2>
-
   <p>支持从 Chrome、Firefox、Edge 等浏览器导出的 HTML 书签文件批量导入。</p>
 
   <h3>从浏览器导出书签</h3>
@@ -187,10 +260,24 @@ td{color:var(--text-secondary)}
   </table>
 
   <h3>导入操作</h3>
+
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 导入流程</div>
+    <div class="mockup-body compact">
+      <div class="mockup-row" style="align-items:center;margin-bottom:10px">
+        <span class="mockup-btn prim">导入</span>
+        <span style="font-size:20px;color:var(--text-secondary)">→</span>
+        <div class="mockup-box" style="padding:6px 14px;font-size:11px">选择 .html 书签文件</div>
+        <span style="font-size:20px;color:var(--text-secondary)">→</span>
+        <div class="mockup-box" style="background:#d1fae5;border-color:#10b981;padding:6px 14px;font-size:11px;border-style:solid">导入 500 条书签 · 17 个文件夹 · 可切换 AI 分组</div>
+      </div>
+    </div>
+  </div>
+
   <ol>
     <li>点击顶部工具栏的 <span class="badge badge-primary">导入</span> 按钮</li>
     <li>在弹出的文件选择框中选中浏览器导出的 .html 书签文件</li>
-    <li>导入完成后右下角弹出提示：<span class="badge badge-success">导入 500 条书签 · 17 个文件夹 · 可切换 AI 分组</span></li>
+    <li>导入完成后右下角弹出成功提示</li>
   </ol>
 
   <p>导入后的文件夹结构保留浏览器中的原始层级。系统自动进行文件夹去重、备份原始结构，可供后续在原始/AI 分组之间自由切换。</p>
@@ -198,37 +285,38 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s4">
   <h2>4. 添加书签</h2>
-
   <p>手动添加单个书签到指定文件夹。</p>
 
-  <ol>
-    <li>点击顶部 <span class="badge badge-primary">添加书签</span> 按钮</li>
-    <li>在弹出的对话框中填写信息</li>
-  </ol>
-
-  <div class="diagram">
-+-------------------------------------------------+
-|  添加书签                                  [X]   |
-+-------------------------------------------------+
-|                                                   |
-|  URL                                              |
-|  [https://example.com                  ]          |
-|                                                   |
-|  标题                                              |
-|  [示例网站                              ]          |
-|                                                   |
-|  描述                                              |
-|  [这是一个示例网站...                    ]          |
-|                                                   |
-|  所属文件夹                                        |
-|  [工具                                 ▼]          |
-|                                                   |
-|  标签 (输入后回车添加)                               |
-|  [示例, 工具, 开发___]                             |
-|                                                   |
-+-------------------------------------------------+
-|                               [取消]  [保存]      |
-+-------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 添加书签弹窗</div>
+    <div class="mockup-body">
+      <div style="max-width:380px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600">
+          添加书签 <span style="color:var(--text-secondary);cursor:pointer;font-weight:400">✕</span>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px">URL</div>
+          <input class="mockup-input" value="https://example.com">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px;margin-top:10px">标题</div>
+          <input class="mockup-input" value="示例网站">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px;margin-top:10px">描述</div>
+          <input class="mockup-input" value="这是一个示例网站..."">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px;margin-top:10px">所属文件夹</div>
+          <input class="mockup-input" value="工具 ▼">
+          <div style="font-size:11px;font-weight:500;margin-bottom:2px;margin-top:10px">标签 (输入后回车添加)</div>
+          <div class="mockup-input" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:28px">
+            <span class="badge badge-primary" style="font-size:10px">示例</span>
+            <span class="badge badge-primary" style="font-size:10px">工具</span>
+            <span class="badge badge-primary" style="font-size:10px">开发</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--border)">
+          <span class="mockup-btn">取消</span>
+          <span class="mockup-btn prim">保存</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <h4>字段说明</h4>
   <ul>
@@ -236,7 +324,7 @@ td{color:var(--text-secondary)}
     <li><strong>标题</strong>：书签名称，必填</li>
     <li><strong>描述</strong>：备注说明，可选</li>
     <li><strong>所属文件夹</strong>：下拉选择目标文件夹</li>
-    <li><strong>标签</strong>：输入后按回车添加，点击已有标签上的 × 可移除。支持多个标签</li>
+    <li><strong>标签</strong>：输入后按回车添加，点击已有标签上的 x 可移除。支持多个标签</li>
   </ul>
 </div>
 
@@ -249,31 +337,37 @@ td{color:var(--text-secondary)}
   <h3>右键菜单</h3>
   <p>右键点击（或长按）文件夹弹出操作菜单：</p>
 
-  <div class="diagram">
-+-------------------+
-| 重命名             |
-| 新建子文件夹        |
-| ----------------- |
-| 删除              |
-+-------------------+</div>
+  <div class="mockup" style="max-width:180px">
+    <div class="mockup-body compact" style="padding:4px 0">
+      <div style="padding:6px 16px;font-size:12px;cursor:pointer">重命名</div>
+      <div style="padding:6px 16px;font-size:12px;cursor:pointer">新建子文件夹</div>
+      <div style="height:1px;background:var(--border);margin:2px 0"></div>
+      <div style="padding:6px 16px;font-size:12px;cursor:pointer;color:var(--danger)">删除</div>
+    </div>
+  </div>
 
   <h3>文件夹多选操作</h3>
-  <p>点击侧边栏顶部的 <span class="badge badge-primary">多选</span> 按钮进入文件夹选择模式：</p>
+  <p>点击侧边栏顶部的 <span class="badge badge-primary">多选</span> 按钮进入文件夹选择模式。</p>
 
-  <ol>
-    <li>勾选需要操作的文件夹</li>
-    <li>底部红色区域出现批量操作栏</li>
-    <li>支持操作：<strong>全选</strong>、<strong>取消</strong>、<strong>清空</strong>（清空文件夹内书签）、<strong>删除</strong>（删除文件夹及其所有书签）</li>
-  </ol>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 文件夹多选模式</div>
+    <div class="mockup-body compact">
+      <div class="mockup-box danger" style="margin-bottom:8px;padding:6px;font-size:11px;text-align:left">
+        已选 3 个文件夹 <span style="margin-left:auto;display:flex;gap:4px"><span class="mockup-btn" style="font-size:10px;padding:2px 6px">全选</span><span class="mockup-btn" style="font-size:10px;padding:2px 6px">取消</span><span class="mockup-btn danger" style="font-size:10px;padding:2px 6px;color:#fff">清空</span><span class="mockup-btn danger" style="font-size:10px;padding:2px 6px;color:#fff">删除</span></span>
+      </div>
+      <div class="mockup-row">
+        <div class="mockup-sidebar">
+          <div class="item" style="background:var(--primary-light);outline:2px solid var(--primary);border-radius:3px">☑ AI开发</div>
+          <div class="item">☐ 工具</div>
+          <div class="item" style="background:var(--primary-light);outline:2px solid var(--primary);border-radius:3px">☑ 前端</div>
+          <div class="item">☐ 设计</div>
+          <div class="item" style="background:var(--primary-light);outline:2px solid var(--primary);border-radius:3px">☑ 阅读</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <div class="diagram">
-+-- 已选 3 个文件夹 --------+--+
-| ☑ AI开发   ☐ 设计        |   |
-| ☑ 工具     ☐ 阅读        |   |
-| ☑ 前端     ☐ 其他        |   |
-+---------------------------+---+
-| 已选 3 个文件夹  [全选] [取消] [清空] [删除]     |
-+-------------------------------------------------+</div>
+  <p>底部红色操作栏支持：<strong>全选</strong>、<strong>取消</strong>、<strong>清空</strong>（清空文件夹内书签）、<strong>删除</strong>（删除文件夹及其所有书签）。</p>
 
   <h3>拖拽排序</h3>
   <p>文件夹支持鼠标拖拽移动位置和层级关系。拖拽时目标位置会显示蓝色/绿色指示线。</p>
@@ -281,13 +375,20 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s6">
   <h2>6. AI 分组与原始分组</h2>
-
   <p>这是 AI 云书签的核心功能，提供两种不同的书签组织视角。</p>
 
-  <div class="diagram">
-+-------------+
-| [原始] [AI] |
-+-------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 分组切换</div>
+    <div class="mockup-body compact">
+      <div class="fig-label">侧边栏切换按钮</div>
+      <div class="mockup-toggle" style="max-width:180px">
+        <span class="on">原始</span><span>AI 分组</span>
+      </div>
+      <div class="mockup-sep"></div>
+      <div style="font-size:12px;margin-top:8px">点击 <strong>AI 分组</strong> 后弹出提示：</div>
+      <div class="mockup-box" style="background:#d1fae5;border-color:#10b981;border-style:solid;margin-top:6px;font-size:11px;padding:6px">AI 分组 · 17 个分类 · 500 条书签</div>
+    </div>
+  </div>
 
   <h3>原始模式（默认）</h3>
   <p>显示从浏览器导入的原始文件夹结构，与你浏览器的文件夹层级完全一致。</p>
@@ -328,19 +429,35 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s7">
   <h2>7. 书签卡片操作</h2>
-
   <p>每本书签以卡片形式展示：</p>
 
-  <div class="diagram">
-+------------------------------------------+
-| ●                                          |
-| ┌──┐  卡片标题                     [编辑] [删除]
-| │图标                                   |
-| └──┘                                       |
-| example.com/path/to/page                    |
-| 这是一段书签的描述文字...                      |
-| [标签1] [标签2] [标签3]                      |
-+------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 书签卡片结构</div>
+    <div class="mockup-body">
+      <div class="mockup-row" style="justify-content:center">
+        <div style="background:var(--surface);border:2px solid var(--primary);border-radius:8px;padding:14px;width:220px;font-size:11px;position:relative">
+          <div style="position:absolute;top:6px;left:6px"><span class="mockup-status green"></span> 可访问</div>
+          <div style="position:absolute;top:6px;right:6px;display:flex;gap:3px">
+            <span class="mockup-btn" style="font-size:9px;padding:2px 5px">编辑</span>
+            <span class="mockup-btn danger" style="font-size:9px;padding:2px 5px;color:#fff">删除</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:8px;margin-top:8px">
+            <span class="mockup-icon blue"></span>
+            <div>
+              <div style="font-weight:600;font-size:13px;color:var(--text)">卡片标题名称</div>
+              <div style="font-size:10px;color:var(--text-secondary)">example.com/path</div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--text-secondary);margin-top:6px">这是一段书签的描述文字...</div>
+          <div style="display:flex;gap:3px;margin-top:8px">
+            <span class="badge badge-primary" style="font-size:9px;padding:1px 6px">标签1</span>
+            <span class="badge badge-primary" style="font-size:9px;padding:1px 6px">标签2</span>
+            <span class="badge badge-primary" style="font-size:9px;padding:1px 6px">标签3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <h3>卡片元素</h3>
   <table>
@@ -362,23 +479,30 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s8">
   <h2>8. 链接检测</h2>
-
   <p>批量检测所有书签链接的可达性。</p>
+
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 链接检测弹窗</div>
+    <div class="mockup-body">
+      <div style="max-width:380px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600">
+          链接检测 <span style="color:var(--text-secondary);cursor:pointer;font-weight:400">✕</span>
+        </div>
+        <div style="padding:20px 16px">
+          <div style="font-size:13px;margin-bottom:12px">正在检测书签链接...</div>
+          <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:65%;background:linear-gradient(90deg,var(--primary),#818cf8);border-radius:3px"></div>
+          </div>
+          <div style="text-align:right;font-size:11px;color:var(--text-secondary);margin-top:4px">65/100</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <ol>
     <li>点击顶部工具栏 <span class="badge badge-primary">检测链接</span> 按钮</li>
-    <li>弹出检测窗口，显示实时进度</li>
+    <li>弹出检测窗口，显示实时进度条</li>
   </ol>
-
-  <div class="diagram">
-+-------------------------------------------------+
-|  链接检测                                  [X]   |
-+-------------------------------------------------+
-|                                                   |
-|  正在检测书签链接...                                |
-|  ████████████████░░░░░░░░  75/100                |
-|                                                   |
-+-------------------------------------------------+</div>
 
   <h4>检测策略</h4>
   <ul>
@@ -390,36 +514,56 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s9">
   <h2>9. 链接血缘图谱</h2>
-
   <p>以可视化力导向图展示书签之间的关联关系。</p>
 
-  <ol>
-    <li>点击顶部工具栏 <span class="badge badge-primary">链接血缘</span> 按钮</li>
-    <li>全屏打开 Canvas 力导向图谱</li>
-  </ol>
-
-  <div class="diagram">
-+-------------------------------------------------+
-| 🔗 链接血缘图谱  ●相同域名 ●路径关联 ●标签关联  [关闭] |
-+-------------------------------------------------+
-|                                                   |
-|           ●                                       |
-|          /|\                                      |
-|         / | \                                     |
-|        ○--○--○                                   |
-|       /     |   \                                  |
-|      ●      ●    ●                                |
-|     / \    / \  / \                               |
-|    ○  ○   ○ ○  ○  ○                              |
-|                                                   |
-| 68 节点 · 142 关联                      [+] [-] [O]|
-+-------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 链接血缘图谱 - 全屏视图</div>
+    <div class="mockup-body compact">
+      <div class="mockup-row" style="margin-bottom:6px;align-items:center;font-size:11px">
+        <strong>链接血缘图谱</strong>
+        <span style="display:flex;align-items:center;gap:3px;margin-left:12px"><span class="mockup-status" style="background:#6366f1"></span> 相同域名</span>
+        <span style="display:flex;align-items:center;gap:3px"><span class="mockup-status" style="background:#10b981"></span> 路径关联</span>
+        <span style="display:flex;align-items:center;gap:3px"><span class="mockup-status" style="background:#f59e0b"></span> 标签关联</span>
+        <span class="mockup-btn" style="margin-left:auto;font-size:10px">关闭</span>
+      </div>
+      <div style="background:#0d0d1a;border-radius:6px;padding:20px;text-align:center;position:relative">
+        <!-- Inline SVG force graph -->
+        <svg viewBox="0 0 400 200" style="width:100%;max-width:500px;height:auto">
+          <line x1="200" y1="50" x2="200" y2="100" stroke="#6366f1" stroke-width="1.5" opacity="0.6"/>
+          <line x1="200" y1="50" x2="150" y2="130" stroke="#6366f1" stroke-width="1" opacity="0.6"/>
+          <line x1="200" y1="50" x2="250" y2="130" stroke="#6366f1" stroke-width="1" opacity="0.6"/>
+          <line x1="200" y1="100" x2="130" y2="170" stroke="#10b981" stroke-width="1" opacity="0.6"/>
+          <line x1="200" y1="100" x2="270" y2="170" stroke="#10b981" stroke-width="1" opacity="0.6"/>
+          <line x1="150" y1="130" x2="80" y2="180" stroke="#f59e0b" stroke-width="1" opacity="0.6"/>
+          <line x1="150" y1="130" x2="170" y2="180" stroke="#10b981" stroke-width="1" opacity="0.6"/>
+          <line x1="250" y1="130" x2="320" y2="180" stroke="#f59e0b" stroke-width="1" opacity="0.6"/>
+          <line x1="250" y1="130" x2="230" y2="180" stroke="#6366f1" stroke-width="1" opacity="0.6"/>
+          <circle cx="200" cy="50" r="12" fill="#6366f1" opacity="0.8"/>
+          <circle cx="200" cy="100" r="8" fill="#818cf8" opacity="0.7"/>
+          <circle cx="150" cy="130" r="7" fill="#a78bfa" opacity="0.7"/>
+          <circle cx="250" cy="130" r="7" fill="#a78bfa" opacity="0.7"/>
+          <circle cx="130" cy="170" r="5" fill="#10b981" opacity="0.7"/>
+          <circle cx="170" cy="180" r="5" fill="#34d399" opacity="0.7"/>
+          <circle cx="230" cy="180" r="5" fill="#818cf8" opacity="0.7"/>
+          <circle cx="270" cy="170" r="5" fill="#34d399" opacity="0.7"/>
+          <circle cx="80" cy="180" r="5" fill="#f59e0b" opacity="0.7"/>
+          <circle cx="320" cy="180" r="5" fill="#fbbf24" opacity="0.7"/>
+        </svg>
+        <div style="position:absolute;bottom:8px;left:12px;font-size:10px;color:rgba(255,255,255,.5)">10 节点 · 14 关联</div>
+        <div style="position:absolute;bottom:8px;right:12px;display:flex;gap:4px">
+          <span style="background:rgba(255,255,255,.1);color:#fff;padding:2px 7px;border-radius:3px;font-size:10px;cursor:pointer">+</span>
+          <span style="background:rgba(255,255,255,.1);color:#fff;padding:2px 7px;border-radius:3px;font-size:10px;cursor:pointer">-</span>
+          <span style="background:rgba(255,255,255,.1);color:#fff;padding:2px 7px;border-radius:3px;font-size:10px;cursor:pointer">O</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <h3>图例说明（边类型）</h3>
   <ul>
-    <li><span style="color:#6366f1">●</span> <strong>紫色边</strong>：相同域名的书签关联</li>
-    <li><span style="color:#10b981">●</span> <strong>绿色边</strong>：URL 路径有关联</li>
-    <li><span style="color:#f59e0b">●</span> <strong>橙色边</strong>：共享相同标签的书签关联</li>
+    <li><span style="color:#6366f1">&#9679;</span> <strong>紫色边</strong>：相同域名的书签关联</li>
+    <li><span style="color:#10b981">&#9679;</span> <strong>绿色边</strong>：URL 路径有关联</li>
+    <li><span style="color:#f59e0b">&#9679;</span> <strong>橙色边</strong>：共享相同标签的书签关联</li>
   </ul>
 
   <h3>交互操作</h3>
@@ -436,32 +580,56 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s10">
   <h2>10. 导出书签</h2>
-
   <p>将当前所有书签导出为浏览器兼容的 HTML 文件。</p>
+
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 导出操作</div>
+    <div class="mockup-body compact">
+      <div class="mockup-row" style="align-items:center">
+        <span class="mockup-btn prim">导出</span>
+        <span style="font-size:20px;color:var(--text-secondary)">→</span>
+        <div class="mockup-box" style="padding:6px 14px;font-size:11px">浏览器下载 bookmarks.html</div>
+        <span style="font-size:20px;color:var(--text-secondary)">→</span>
+        <div class="mockup-box" style="background:#d1fae5;border-color:#10b981;border-style:solid;padding:6px 14px;font-size:11px">可再导入 Chrome/Firefox/Edge</div>
+      </div>
+    </div>
+  </div>
 
   <ol>
     <li>点击顶部工具栏 <span class="badge badge-primary">导出</span> 按钮</li>
-    <li>浏览器自动下载 <code>bookmarks.html</code> 文件</li>
+    <li>浏览器自动下载 bookmarks.html 文件</li>
   </ol>
 
-  <p>导出的文件采用 Netscape Bookmark File Format 标准格式，可直接再导入 Chrome、Firefox、Edge 等浏览器。</p>
-
-  <p><strong>建议定期导出备份</strong>，避免浏览器清除数据导致书签丢失。</p>
+  <p>导出的文件采用 Netscape Bookmark File Format 标准格式，可直接再导入 Chrome、Firefox、Edge 等浏览器。建议定期导出备份。</p>
 </div>
 
 <div class="section" id="s11">
   <h2>11. 标签筛选</h2>
+  <p>标签云位于书签列表顶部，点击即可筛选：</p>
 
-  <p>标签云位于书签列表顶部：</p>
-
-  <div class="diagram">
-+-------------------------------------------------------+
-| [AI] [Python] [JavaScript] [React] [Docker] [Git]      |
-| [CSS] [Node.js] [K8s] [数据库] [API]                    |
-+-------------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 标签云</div>
+    <div class="mockup-body compact">
+      <div class="fig-label">全部书签</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+        <span class="badge badge-primary">AI</span>
+        <span class="badge badge-primary">Python</span>
+        <span class="badge badge-primary">JavaScript</span>
+        <span class="badge badge-primary">React</span>
+        <span class="badge badge-primary">Docker</span>
+        <span class="badge badge-primary">Git</span>
+        <span class="badge badge-primary">CSS</span>
+        <span class="badge badge-primary">Node.js</span>
+        <span class="badge badge-primary">K8s</span>
+        <span class="badge badge-primary">数据库</span>
+        <span class="badge" style="background:var(--primary);color:#fff">API</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary)">点击 "API" 标签后的筛选结果 →</div>
+    </div>
+  </div>
 
   <ul>
-    <li><strong>点击标签</strong>：筛选出包含该标签的书签，标签变为激活态（高亮）</li>
+    <li><strong>点击标签</strong>：筛选出包含该标签的书签，标签变为激活态（高亮深色）</li>
     <li><strong>再次点击</strong>：取消该标签筛选，恢复全部书签显示</li>
     <li><strong>组合筛选</strong>：搜索框和标签筛选可以同时使用，在标签筛选结果中进行文本搜索</li>
   </ul>
@@ -472,17 +640,50 @@ td{color:var(--text-secondary)}
 
   <h3>书签卡片批量选择</h3>
 
-  <p>点击任意书签卡片的复选框进入选择模式。勾选后顶部出现批量操作栏：</p>
-
-  <div class="diagram">
-+-------------------------------------------------+
-| 已选 3 项  [全选] [取消全选] [批量删除] [退出选择]  |
-+-------------------------------------------------+
-
-+----------+ +----------+ +----------+
-| ☑ 卡片1   | | ☑ 卡片2   | | ☐ 卡片3   |
-| 标题...   | | 标题...   | | 标题...   |
-+----------+ +----------+ +----------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 批量选择模式</div>
+    <div class="mockup-body compact">
+      <div class="mockup-box warn" style="margin-bottom:8px;padding:6px;font-size:11px;display:flex;align-items:center">
+        已选 3 项
+        <span style="display:flex;gap:4px;margin-left:auto">
+          <span class="mockup-btn" style="font-size:10px;padding:2px 6px">全选</span>
+          <span class="mockup-btn" style="font-size:10px;padding:2px 6px">取消全选</span>
+          <span class="mockup-btn danger" style="font-size:10px;padding:2px 6px;color:#fff">批量删除</span>
+          <span class="mockup-btn" style="font-size:10px;padding:2px 6px">退出选择</span>
+        </span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <div class="mockup-card" style="border:2px solid var(--primary)">
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="width:14px;height:14px;border-radius:3px;background:var(--primary);display:flex;align-items:center;justify-content:center">
+              <span style="color:#fff;font-size:9px">&#10003;</span>
+            </span>
+            <span class="mockup-status green"></span>
+            <span class="ctitle">卡片1</span>
+          </div>
+          <div class="curl">site.com/page</div>
+        </div>
+        <div class="mockup-card" style="border:2px solid var(--primary)">
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="width:14px;height:14px;border-radius:3px;background:var(--primary);display:flex;align-items:center;justify-content:center">
+              <span style="color:#fff;font-size:9px">&#10003;</span>
+            </span>
+            <span class="mockup-status green"></span>
+            <span class="ctitle">卡片2</span>
+          </div>
+          <div class="curl">site2.com/link</div>
+        </div>
+        <div class="mockup-card">
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="width:14px;height:14px;border-radius:3px;border:2px solid var(--border)"></span>
+            <span class="mockup-status yellow"></span>
+            <span class="ctitle">卡片3</span>
+          </div>
+          <div class="curl">site3.com/other</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <h4>批量操作按钮</h4>
   <table>
@@ -499,22 +700,30 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s13">
   <h2>13. 卡片预览</h2>
-
   <p>点击书签卡片（非标题链接区域），弹出 16:9 网站预览窗口：</p>
 
-  <div class="diagram">
-+-------------------------------------------------------+
-| 图标  卡片标题                                      [X] |
-+-------------------------------------------------------+
-|                                                        |
-|                                                        |
-|              [网站内容 iframe 预览]                     |
-|                                                        |
-|                                                        |
-|                                                        |
-+-------------------------------------------------------+
-| example.com/page   48 天前          [打开链接] [关闭]  |
-+-------------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 卡片悬浮预览</div>
+    <div class="mockup-body">
+      <div style="max-width:560px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);font-size:13px">
+          <span class="mockup-icon blue"></span>
+          <span style="font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">卡片标题名称</span>
+          <span style="color:var(--text-secondary);cursor:pointer">✕</span>
+        </div>
+        <div style="aspect-ratio:16/9;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:13px">
+          网站内容区域（iframe 预览）
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--text-secondary)">
+          <span>example.com/page · 48 天前</span>
+          <span style="display:flex;gap:6px">
+            <span class="mockup-btn prim" style="font-size:10px;padding:3px 8px">打开原链接</span>
+            <span class="mockup-btn" style="font-size:10px;padding:3px 8px">关闭</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <h4>预览特性</h4>
   <ul>
@@ -528,12 +737,22 @@ td{color:var(--text-secondary)}
 
 <div class="section" id="s14">
   <h2>14. 全文搜索</h2>
+  <p>顶部搜索框支持实时全文搜索。</p>
 
-  <p>顶部搜索框支持实时全文搜索：</p>
-
-  <div class="diagram">
-+-- 🔍 搜索书签标题、URL、描述或标签... --+
-+----------------------------------------------------+</div>
+  <div class="mockup">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 搜索框</div>
+    <div class="mockup-body compact">
+      <input class="mockup-input" value="🔍 搜索书签标题、URL、描述或标签..." style="max-width:400px">
+      <div class="mockup-sep"></div>
+      <div class="fig-label">搜索匹配范围</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <span class="badge badge-primary">标题</span>
+        <span class="badge badge-primary">URL</span>
+        <span class="badge badge-primary">描述</span>
+        <span class="badge badge-primary">标签</span>
+      </div>
+    </div>
+  </div>
 
   <h4>搜索匹配范围</h4>
   <ul>
