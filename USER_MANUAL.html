@@ -21,20 +21,42 @@
   <div class="doc-nav-title">目录</div>
   <a href="#s1">1. 登录与注册</a>
   <a href="#s2">2. 主界面概览</a>
+  <a href="#s2-a" class="sub">区域说明</a>
+  <a href="#s2-b" class="sub">响应式布局</a>
   <a href="#s3">3. 导入书签</a>
+  <a href="#s3-a" class="sub">从浏览器导出书签</a>
+  <a href="#s3-b" class="sub">导入操作</a>
   <a href="#s4">4. 添加书签</a>
   <a href="#s5">5. 文件夹管理</a>
+  <a href="#s5-a" class="sub">新建文件夹</a>
+  <a href="#s5-b" class="sub">右键菜单</a>
+  <a href="#s5-c" class="sub">文件夹多选操作</a>
+  <a href="#s5-d" class="sub">拖拽排序</a>
   <a href="#s6">6. AI 分组与原始分组</a>
+  <a href="#s6-a" class="sub">原始模式（默认）</a>
+  <a href="#s6-b" class="sub">AI 分组模式</a>
   <a href="#s7">7. 书签卡片操作</a>
+  <a href="#s7-a" class="sub">卡片元素</a>
+  <a href="#s7-b" class="sub">交互方式</a>
   <a href="#s8">8. 链接检测</a>
   <a href="#s9">9. 链接血缘图谱</a>
+  <a href="#s9-a" class="sub">图例说明（边类型）</a>
+  <a href="#s9-b" class="sub">交互操作</a>
   <a href="#s10">10. 导出书签</a>
   <a href="#s11">11. 标签筛选</a>
   <a href="#s12">12. 批量操作</a>
+  <a href="#s12-a" class="sub">书签卡片批量选择</a>
+  <a href="#s12-b" class="sub">文件夹批量操作</a>
   <a href="#s13">13. 卡片预览</a>
   <a href="#s14">14. 全文搜索</a>
   <a href="#s15">15. 键盘与触控支持</a>
   <a href="#s16">16. 常见问题</a>
+  <a href="#s16-a" class="sub">分组相互影响？</a>
+  <a href="#s16-b" class="sub">数据存储位置？</a>
+  <a href="#s16-c" class="sub">导入文件格式要求？</a>
+  <a href="#s16-d" class="sub">链接不可达原因？</a>
+  <a href="#s16-e" class="sub">书签数量限制？</a>
+  <a href="#s16-f" class="sub">如何切换 AI 分组？</a>
 </nav>
 
 <main class="doc-content">
@@ -138,7 +160,7 @@
     </div>
   </div>
 
-  <h3>区域说明</h3>
+  <h3 id="s2-a">区域说明</h3>
   <table>
     <tr><th>区域</th><th>功能</th></tr>
     <tr><td>顶部工具栏</td><td>logo、搜索框、功能按钮（添加书签、导入、导出、检测链接、链接血缘）、用户信息与退出</td></tr>
@@ -146,7 +168,7 @@
     <tr><td>右侧内容区</td><td>推荐阅读区域、当前文件夹的书签卡片网格</td></tr>
   </table>
 
-  <h3>响应式布局</h3>
+  <h3 id="s2-b">响应式布局</h3>
   <p>界面针对不同屏幕尺寸做了自适应适配：</p>
   <ul>
     <li><strong>桌面端（&gt;1024px）</strong>：完整左右分栏，侧边栏固定显示</li>
@@ -160,7 +182,7 @@
   <h2>3. 导入书签</h2>
   <p>支持从 Chrome、Firefox、Edge 等浏览器导出的 HTML 书签文件批量导入。</p>
 
-  <h3>从浏览器导出书签</h3>
+  <h3 id="s3-a">从浏览器导出书签</h3>
   <table>
     <tr><th>浏览器</th><th>操作路径</th></tr>
     <tr><td>Chrome</td><td>书签管理器 &gt; 三点菜单 &gt; 导出书签</td></tr>
@@ -168,7 +190,7 @@
     <tr><td>Edge</td><td>收藏夹 &gt; 三点菜单 &gt; 导出收藏夹</td></tr>
   </table>
 
-  <h3>导入操作</h3>
+  <h3 id="s3-b">导入操作</h3>
 
   <div class="mockup">
     <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 导入流程</div>
@@ -240,10 +262,10 @@
 <div class="section" id="s5">
   <h2>5. 文件夹管理</h2>
 
-  <h3>新建文件夹</h3>
+  <h3 id="s5-a">新建文件夹</h3>
   <p>点击左侧边栏文件夹标题旁的 <span class="badge badge-primary">+</span> 按钮，弹出新建对话框。输入文件夹名称并选择父文件夹后保存。</p>
 
-  <h3>右键菜单</h3>
+  <h3 id="s5-b">右键菜单</h3>
   <p>右键点击（或长按）文件夹弹出操作菜单：</p>
 
   <div class="mockup" style="max-width:180px">
@@ -255,7 +277,7 @@
     </div>
   </div>
 
-  <h3>文件夹多选操作</h3>
+  <h3 id="s5-c">文件夹多选操作</h3>
   <p>点击侧边栏顶部的 <span class="badge badge-primary">多选</span> 按钮进入文件夹选择模式。</p>
 
   <div class="mockup">
@@ -278,7 +300,7 @@
 
   <p>底部红色操作栏支持：<strong>全选</strong>、<strong>取消</strong>、<strong>清空</strong>（清空文件夹内书签）、<strong>删除</strong>（删除文件夹及其所有书签）。</p>
 
-  <h3>拖拽排序</h3>
+  <h3 id="s5-d">拖拽排序</h3>
   <p>文件夹支持鼠标拖拽移动位置和层级关系。拖拽时目标位置会显示蓝色/绿色指示线。</p>
 </div>
 
@@ -299,10 +321,10 @@
     </div>
   </div>
 
-  <h3>原始模式（默认）</h3>
+  <h3 id="s6-a">原始模式（默认）</h3>
   <p>显示从浏览器导入的原始文件夹结构，与你浏览器的文件夹层级完全一致。</p>
 
-  <h3>AI 分组模式</h3>
+  <h3 id="s6-b">AI 分组模式</h3>
   <p>AI 自动分析每条书签的 URL 和标题，重新归类到 17 个智能分类。分类引擎采用三阶段策略：</p>
   <ol>
     <li><strong>域名匹配</strong>：根据域名直接归类（如 github.com &gt; AI开发）</li>
@@ -368,7 +390,7 @@
     </div>
   </div>
 
-  <h3>卡片元素</h3>
+  <h3 id="s7-a">卡片元素</h3>
   <table>
     <tr><th>元素</th><th>说明</th></tr>
     <tr><td>&#9679; 状态指示灯</td><td><span class="badge badge-success">绿色</span> = 可访问 | <span class="badge" style="background:#fee2e2;color:#991b1b">红色</span> = 不可达 | <span class="badge badge-warning">黄色</span> = 未知</td></tr>
@@ -378,7 +400,7 @@
     <tr><td>标签</td><td>点击标签可按标签筛选书签</td></tr>
   </table>
 
-  <h3>交互方式</h3>
+  <h3 id="s7-b">交互方式</h3>
   <ul>
     <li><strong>悬停</strong>：鼠标悬停时，右上角出现编辑和删除按钮</li>
     <li><strong>右键菜单</strong>：右键点击卡片弹出操作菜单（编辑、新窗口打开、复制链接、删除）</li>
@@ -467,14 +489,14 @@
     </div>
   </div>
 
-  <h3>图例说明（边类型）</h3>
+  <h3 id="s9-a">图例说明（边类型）</h3>
   <ul>
     <li><span style="color:#6366f1">&#9679;</span> <strong>紫色边</strong>：相同域名的书签关联</li>
     <li><span style="color:#10b981">&#9679;</span> <strong>绿色边</strong>：URL 路径有关联</li>
     <li><span style="color:#f59e0b">&#9679;</span> <strong>橙色边</strong>：共享相同标签的书签关联</li>
   </ul>
 
-  <h3>交互操作</h3>
+  <h3 id="s9-b">交互操作</h3>
   <table>
     <tr><th>操作</th><th>方式</th></tr>
     <tr><td>平移画布</td><td>鼠标拖拽</td></tr>
@@ -546,7 +568,7 @@
 <div class="section" id="s12">
   <h2>12. 批量操作</h2>
 
-  <h3>书签卡片批量选择</h3>
+  <h3 id="s12-a">书签卡片批量选择</h3>
 
   <div class="mockup">
     <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 批量选择模式</div>
@@ -602,7 +624,7 @@
     <tr><td>退出选择</td><td>退出选择模式，取消所有选中状态</td></tr>
   </table>
 
-  <h3>文件夹批量操作</h3>
+  <h3 id="s12-b">文件夹批量操作</h3>
   <p>详见 <a href="#s5">5. 文件夹管理</a> 中的"文件夹多选操作"章节。</p>
 </div>
 
@@ -697,22 +719,22 @@
 <div class="section" id="s16">
   <h2>16. 常见问题</h2>
 
-  <h3>Q: AI 分组和原始分组会互相影响吗？</h3>
+  <h3 id="s16-a">Q: AI 分组和原始分组会互相影响吗？</h3>
   <p>不会。两种分组共享同一份书签数据，只是文件夹结构不同。在 AI 分组下删除书签，原始分组中的对应书签也会被删除（因为是同一份数据）。</p>
 
-  <h3>Q: 书签数据存储在哪里？</h3>
+  <h3 id="s16-b">Q: 书签数据存储在哪里？</h3>
   <p>所有数据存储在浏览器的 localStorage 中，按账号隔离。清除浏览器数据会导致书签丢失，建议定期导出备份。</p>
 
-  <h3>Q: 导入的文件有什么格式要求？</h3>
+  <h3 id="s16-c">Q: 导入的文件有什么格式要求？</h3>
   <p>浏览器标准书签 HTML 格式（Netscape Bookmark File Format）。Chrome、Firefox、Edge 导出的文件均兼容。</p>
 
-  <h3>Q: 链接检测为什么有些网站显示不可达？</h3>
+  <h3 id="s16-d">Q: 链接检测为什么有些网站显示不可达？</h3>
   <p>可能原因：网站需要登录、有 CORS 限制、服务器拒绝探测请求、或网站确实无法访问。对于内网地址和本地地址会自动标记为可访问。</p>
 
-  <h3>Q: 有书签数量限制吗？</h3>
+  <h3 id="s16-e">Q: 有书签数量限制吗？</h3>
   <p>受 localStorage 大小限制（通常 5-10MB），实测可存储数千条书签。</p>
 
-  <h3>Q: 如何切换到 AI 分组？</h3>
+  <h3 id="s16-f">Q: 如何切换到 AI 分组？</h3>
   <p>点击左侧边栏顶部的 <span class="badge badge-primary">AI 分组</span> 按钮即可。首次切换时会触发 AI 自动分类，分类完成后显示 17 个智能分类文件夹。</p>
 </div>
 
@@ -721,21 +743,27 @@
 
 <script>
 (function() {
-  var sections = document.querySelectorAll('.section');
+  var headings = document.querySelectorAll('.section h2, .section h3[id]');
   var navLinks = document.querySelectorAll('.doc-nav a');
-  if (!sections.length) return;
+  if (!headings.length) return;
 
   var observer = new IntersectionObserver(function(entries) {
-    var visible = null;
-    entries.forEach(function(e) { if (e.isIntersecting) visible = e.target; });
-    if (!visible) return;
-    var id = visible.getAttribute('id');
+    var topEntry = null, topY = Infinity;
+    entries.forEach(function(e) {
+      if (e.isIntersecting && e.boundingClientRect.top < topY) {
+        topEntry = e; topY = e.boundingClientRect.top;
+      }
+    });
+    if (!topEntry) return;
+    var el = topEntry.target;
+    var id = el.tagName === 'H3' ? el.getAttribute('id') : el.closest('.section').getAttribute('id');
+    if (!id) return;
     navLinks.forEach(function(a) {
       a.classList.toggle('active', a.getAttribute('href') === '#' + id);
     });
-  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  }, { rootMargin: '-10% 0px -60% 0px', threshold: 0 });
 
-  sections.forEach(function(s) { observer.observe(s); });
+  headings.forEach(function(h) { observer.observe(h); });
 })();
 </script>
 
