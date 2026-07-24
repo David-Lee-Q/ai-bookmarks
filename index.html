@@ -277,6 +277,12 @@ input,textarea,select{font-family:inherit;font-size:inherit}
 .graph-tooltip .tt-info{color:var(--text-secondary);font-size:11px}
 .graph-actions{position:absolute;bottom:16px;right:16px;display:flex;gap:6px;z-index:301}
 .graph-stats{position:absolute;bottom:16px;left:16px;font-size:11px;color:var(--text-secondary);z-index:301}
+
+.manual-entry{position:fixed;bottom:20px;left:20px;z-index:310;display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:12px;text-decoration:none;box-shadow:var(--shadow);transition:all .15s ease}
+.manual-entry:hover{color:var(--primary);border-color:var(--primary);box-shadow:0 3px 14px rgba(79,70,229,.15);transform:translateY(-1px)}
+.manual-entry:active{transform:translateY(0)}
+.manual-entry svg{width:15px;height:15px;flex-shrink:0}
+@media(max-width:640px){.manual-entry{bottom:12px;left:12px;padding:6px 10px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -449,6 +455,11 @@ input,textarea,select{font-family:inherit;font-size:inherit}
     </div>
   </div>
 </div>
+
+<a href="/USER_MANUAL.md" target="_blank" class="manual-entry" title="用户操作手册">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+  操作手册
+</a>
 
 <script>
 // ============ Auth ============
