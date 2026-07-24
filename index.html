@@ -43,144 +43,145 @@
 }
 
 [data-theme="glass"] {
-  --bg: rgba(255,255,255,.02);
-  --surface: rgba(255,255,255,.04);
-  --border: rgba(255,255,255,.03);
-  --text: #eaeaf3;
-  --text-secondary: #808098;
-  --primary: #6c6cf0;
-  --primary-hover: #5d5dea;
-  --primary-light: rgba(108,108,240,.08);
-  --danger: #f06170;
-  --danger-hover: #e05060;
-  --success: #34c98a;
-  --warning: #f5a623;
+  --bg: rgba(255,255,255,.18);
+  --surface: rgba(255,255,255,.4);
+  --border: rgba(0,0,0,.04);
+  --text: #1a1a1e;
+  --text-secondary: #5e5e6a;
+  --primary: #4a8c58;
+  --primary-hover: #3a7a48;
+  --primary-light: rgba(74,140,88,.08);
+  --danger: #e64c66;
+  --danger-hover: #d43a54;
+  --success: #2ea866;
+  --warning: #f59e0b;
+  /* 仅本主题覆盖: 浅绿底玻璃面板需更大圆角与 iOS 设计一致 */
   --radius: 16px;
   --radius-sm: 10px;
-  --shadow: 0 2px 20px rgba(0,0,0,.12);
-  --shadow-lg: 0 8px 40px rgba(0,0,0,.18);
+  --shadow: 0 2px 16px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.025);
+  --shadow-lg: 0 8px 35px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.03);
 }
 
 [data-theme="glass"] body {
-  background: #050508;
+  background: #e8efe6;
   background-attachment: fixed;
 }
 
 [data-theme="glass"] .header {
-  background: rgba(255,255,255,.025);
-  border-bottom: .5px solid rgba(255,255,255,.03);
-  backdrop-filter: blur(54px);
-  -webkit-backdrop-filter: blur(54px);
+  background: rgba(255,255,255,.35);
+  border-bottom: .5px solid rgba(0,0,0,.04);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
 }
 
 [data-theme="glass"] .sidebar {
-  background: rgba(255,255,255,.015);
-  border-right: .5px solid rgba(255,255,255,.025);
-  backdrop-filter: blur(54px);
-  -webkit-backdrop-filter: blur(54px);
+  background: rgba(255,255,255,.25);
+  border-right: .5px solid rgba(0,0,0,.03);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
 }
 
 [data-theme="glass"] .card {
-  background: rgba(255,255,255,.035);
-  backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(50px);
+  background: rgba(255,255,255,.45);
+  backdrop-filter: blur(36px);
+  -webkit-backdrop-filter: blur(36px);
   border-radius: 18px;
-  box-shadow: 0 4px 32px rgba(0,0,0,.15),0 0 0 .5px rgba(255,255,255,.04),inset 0 .5px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.08),inset 0 0 40px rgba(0,0,0,.04);
+  box-shadow: 0 2px 20px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.02),inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.015),inset 0 0 30px rgba(0,0,0,.01);
 }
 
 [data-theme="glass"] .card:hover {
-  background: rgba(255,255,255,.06);
-  box-shadow: 0 6px 48px rgba(108,108,240,.08),0 0 0 .5px rgba(108,108,240,.1),inset 0 .5px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.06),inset 0 0 48px rgba(108,108,240,.03);
+  background: rgba(255,255,255,.6);
+  box-shadow: 0 6px 40px rgba(74,140,88,.06),0 0 0 .5px rgba(74,140,88,.1),inset 0 .5px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.01),inset 0 0 40px rgba(74,140,88,.02);
 }
 
 [data-theme="glass"] .modal,
 [data-theme="glass"] .card-preview-popup {
-  background: rgba(255,255,255,.04);
-  backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(50px);
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(44px);
+  -webkit-backdrop-filter: blur(44px);
   border-radius: 20px;
-  box-shadow: 0 8px 50px rgba(0,0,0,.25),0 0 0 .5px rgba(255,255,255,.05),inset 0 .5px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.06);
+  box-shadow: 0 8px 45px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.03),inset 0 .5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.015);
 }
 
 [data-theme="glass"] .graph-header {
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
 }
 
 [data-theme="glass"] .graph-tooltip,
 [data-theme="glass"] .context-menu {
-  background: rgba(255,255,255,.04);
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
   border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0,0,0,.2),0 0 0 .5px rgba(255,255,255,.04),inset 0 .5px 0 rgba(255,255,255,.1);
+  box-shadow: 0 4px 24px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.025),inset 0 .5px 0 rgba(255,255,255,.55);
 }
 
 [data-theme="glass"] .auth-card {
-  background: rgba(255,255,255,.04);
-  backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(50px);
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(44px);
+  -webkit-backdrop-filter: blur(44px);
   border-radius: 20px;
-  box-shadow: 0 8px 50px rgba(0,0,0,.25),0 0 0 .5px rgba(255,255,255,.05),inset 0 .5px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.06);
+  box-shadow: 0 8px 45px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.03),inset 0 .5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.015);
 }
 
 [data-theme="glass"] .bulk-bar {
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
   border-radius: 16px;
 }
 
 [data-theme="glass"] .folder-bulk-bar {
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
   border-radius: 16px;
 }
 
 [data-theme="glass"] .toast {
-  background: rgba(255,255,255,.04);
-  backdrop-filter: blur(48px);
-  -webkit-backdrop-filter: blur(48px);
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
   border-radius: 12px;
 }
 
 [data-theme="glass"] .modal-overlay {
-  background: rgba(0,0,0,.35);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(0,0,0,.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 [data-theme="glass"] .graph-overlay {
-  background: rgba(5,5,8,.75);
-  backdrop-filter: blur(36px);
-  -webkit-backdrop-filter: blur(36px);
-}
-
-[data-theme="glass"] .auth-page {
-  background: rgba(5,5,8,.45);
+  background: rgba(232,239,230,.75);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
 }
 
+[data-theme="glass"] .auth-page {
+  background: rgba(232,239,230,.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
 [data-theme="glass"] .btn {
-  background: rgba(255,255,255,.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255,255,255,.5);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border-radius: 10px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.08),inset 0 .5px 0 rgba(255,255,255,.15);
+  box-shadow: 0 1px 4px rgba(0,0,0,.03),inset 0 .5px 0 rgba(255,255,255,.6);
 }
 
 [data-theme="glass"] .btn:hover {
-  background: rgba(255,255,255,.08);
+  background: rgba(255,255,255,.75);
 }
 
 [data-theme="glass"] .btn-primary {
   background: var(--primary);
-  box-shadow: 0 2px 12px rgba(108,108,240,.2);
+  box-shadow: 0 2px 10px rgba(74,140,88,.18);
 }
 
 [data-theme="glass"] .btn-primary:hover {
   background: var(--primary-hover);
-  box-shadow: 0 3px 16px rgba(108,108,240,.3);
+  box-shadow: 0 3px 14px rgba(74,140,88,.28);
 }
 
 [data-theme="glass"] .btn-danger {
@@ -192,56 +193,56 @@
 }
 
 [data-theme="glass"] .header-search input {
-  background: rgba(255,255,255,.03);
-  border-color: rgba(255,255,255,.05);
+  background: rgba(255,255,255,.45);
+  border-color: rgba(0,0,0,.06);
   border-radius: 10px;
 }
 
 [data-theme="glass"] .header-search input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(108,108,240,.12);
+  box-shadow: 0 0 0 3px rgba(74,140,88,.1);
 }
 
 [data-theme="glass"] .grouping-toggle {
-  background: rgba(255,255,255,.02);
+  background: rgba(0,0,0,.02);
   border-radius: 10px;
 }
 
 [data-theme="glass"] .grouping-toggle button.active {
-  background: rgba(255,255,255,.1);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 1px 6px rgba(0,0,0,.12);
+  background: rgba(255,255,255,.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
 }
 
 [data-theme="glass"] .manual-entry {
-  background: rgba(255,255,255,.04);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-color: rgba(255,255,255,.04);
+  background: rgba(255,255,255,.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(0,0,0,.04);
   border-radius: 10px;
 }
 
 [data-theme="glass"] .manual-entry:hover {
-  background: rgba(255,255,255,.08);
+  background: rgba(255,255,255,.75);
 }
 
 [data-theme="glass"] .form-group input,
 [data-theme="glass"] .form-group textarea,
 [data-theme="glass"] .form-group select {
-  background: rgba(255,255,255,.03);
-  border-color: rgba(255,255,255,.06);
+  background: rgba(255,255,255,.45);
+  border-color: rgba(0,0,0,.06);
 }
 
 [data-theme="glass"] .form-group input:focus,
 [data-theme="glass"] .form-group textarea:focus,
 [data-theme="glass"] .form-group select:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(108,108,240,.12);
+  box-shadow: 0 0 0 3px rgba(74,140,88,.1);
 }
 
 [data-theme="glass"] .card-status {
-  box-shadow: 0 0 6px rgba(0,0,0,.2);
+  box-shadow: 0 0 6px rgba(0,0,0,.08);
 }
 
 [data-theme="glass"] .card-favicon {
@@ -262,16 +263,16 @@
 }
 
 [data-theme="glass"] .tree-item:hover {
-  background: rgba(255,255,255,.04);
+  background: rgba(255,255,255,.3);
 }
 
 [data-theme="glass"] .tree-item.active {
-  background: rgba(255,255,255,.06);
+  background: rgba(255,255,255,.4);
   color: var(--text);
 }
 
 [data-theme="glass"] .progress-bar {
-  background: rgba(255,255,255,.06);
+  background: rgba(0,0,0,.04);
 }
 
 [data-theme="glass"] .badge {
@@ -800,12 +801,12 @@ const Auth = {
 const Theme = {
   _themes: ['light', 'dark', 'glass'],
 
-  _labels: { light: '白天', dark: '黑夜', glass: '毛玻璃' },
+  _labels: { light: '白天', dark: '黑夜', glass: '玻璃' },
 
   _icons: {
     light: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
     dark: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
-    glass: '<defs><filter id="gf"><feGaussianBlur in="SourceGraphic" stdDeviation=".8"/></filter></defs><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".65"/><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".3" filter="url(#gf)"/><line x1="8" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="1.2" opacity=".45"/><line x1="8" y1="13" x2="13" y2="13" stroke="currentColor" stroke-width="1.2" opacity=".3"/><circle cx="17.5" cy="17.5" r="2" fill="currentColor" opacity=".55"/><circle cx="19.5" cy="14.5" r="1.2" fill="currentColor" opacity=".35"/>',
+    glass: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/><rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"/><line x1="8" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="1" opacity=".35"/><line x1="8" y1="12.5" x2="13" y2="12.5" stroke="currentColor" stroke-width=".8" opacity=".2"/>',
   },
 
   get() {
