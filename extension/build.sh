@@ -18,7 +18,10 @@ zip -r "$OUTPUT" \
   icons/icon16.png \
   icons/icon48.png \
   icons/icon128.png \
-  -x "*.DS_Store"
+  -x "*.DS_Store" \
+  -x "*.zip" \
+  -x "install.html" \
+  -x "build.sh"
 
 echo "Package created: $OUTPUT"
 ls -lh "$OUTPUT"

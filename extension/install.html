@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Cloud Bookmarks - 浏览器扩展安装指南</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f5f7;color:#1a1d23;line-height:1.6;padding:40px 20px}
+.container{max-width:720px;margin:0 auto}
+h1{font-size:24px;margin-bottom:8px;color:#4f46e5}
+.subtitle{color:#6b7280;font-size:14px;margin-bottom:32px}
+.card{background:#fff;border:1px solid #e2e5ea;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card ol{padding-left:20px;color:#374151;font-size:14px}
+.card ol li{margin-bottom:8px}
+.card code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:13px;color:#4f46e5}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#4f46e5;color:#fff;font-size:13px;font-weight:600;flex-shrink:0}
+.alert{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:12px 16px;font-size:13px;color:#92400e;margin-bottom:20px}
+.alert strong{color:#b45309}
+.download-section{text-align:center;margin-bottom:28px}
+.btn-download{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:#4f46e5;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn-download:hover{background:#4338ca}
+.btn-download svg{width:18px;height:18px}
+.note{margin-top:12px;font-size:12px;color:#9ca3af}
+.browser-tabs{display:flex;gap:0;margin-bottom:0}
+.browser-tab{flex:1;padding:10px 12px;border:1px solid #e2e5ea;border-bottom:none;background:#f9fafb;font-size:13px;font-weight:500;color:#6b7280;cursor:pointer;text-align:center;border-radius:10px 10px 0 0;transition:all .15s}
+.browser-tab:first-child{border-right:none}
+.browser-tab:last-child{border-left:none}
+.browser-tab.active{background:#fff;color:#4f46e5;font-weight:600}
+.browser-tab:hover{color:#4f46e5}
+.browser-content{display:none;background:#fff;border:1px solid #e2e5ea;border-top:none;border-radius:0 0 12px 12px;padding:24px}
+.browser-content.active{display:block}
+.browser-content .url-block{display:inline-block;background:#f3f4f6;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:13px;color:#4f46e5;margin:4px 0;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>安装浏览器扩展</h1>
+<p class="subtitle">AI Cloud Bookmarks 扩展兼容 Chrome、Firefox、Edge。请先下载 zip 包并解压，再按对应浏览器步骤操作。</p>
+
+<div class="alert">
+  <strong>注意：</strong>不要直接将 .zip 文件拖入浏览器扩展页面！需先解压到本地文件夹，再以"未打包扩展"方式加载。
+</div>
+
+<div class="download-section">
+  <a class="btn-download" href="ai-bookmarks-extension.zip" download>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 7 12 3 8 7"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M20 15v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4"/></svg>
+    下载扩展包 (.zip)
+  </a>
+  <div class="note">下载后解压到本地任意目录</div>
+</div>
+
+<div class="browser-tabs">
+  <button class="browser-tab active" data-browser="chrome">Chrome</button>
+  <button class="browser-tab" data-browser="edge">Edge</button>
+  <button class="browser-tab" data-browser="firefox">Firefox</button>
+</div>
+
+<div class="browser-content active" data-content="chrome">
+  <div class="card" style="margin-bottom:0;border:none;padding:0">
+    <h2><span class="step-num">1</span> 打开扩展管理页面</h2>
+    <p style="color:#6b7280;font-size:14px;margin-bottom:12px">在地址栏输入并回车：</p>
+    <div class="url-block">chrome://extensions/</div>
+    <h2 style="margin-top:16px"><span class="step-num">2</span> 开启开发者模式</h2>
+    <p style="color:#6b7280;font-size:14px">打开页面右上角的 <strong>开发者模式</strong> 开关。</p>
+    <h2 style="margin-top:16px"><span class="step-num">3</span> 加载扩展</h2>
+    <p style="color:#6b7280;font-size:14px">点击 <strong>加载已解压的扩展程序</strong>，选择刚才解压出来的 <code>extension</code> 文件夹。</p>
+    <h2 style="margin-top:16px"><span class="step-num">4</span> 完成</h2>
+    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧，点击即可使用。</p>
+  </div>
+</div>
+
+<div class="browser-content" data-content="edge">
+  <div class="card" style="margin-bottom:0;border:none;padding:0">
+    <h2><span class="step-num">1</span> 打开扩展管理页面</h2>
+    <p style="color:#6b7280;font-size:14px;margin-bottom:12px">在地址栏输入并回车：</p>
+    <div class="url-block">edge://extensions/</div>
+    <h2 style="margin-top:16px"><span class="step-num">2</span> 开启开发人员模式</h2>
+    <p style="color:#6b7280;font-size:14px">打开左下角的 <strong>开发人员模式</strong> 开关。</p>
+    <h2 style="margin-top:16px"><span class="step-num">3</span> 加载扩展</h2>
+    <p style="color:#6b7280;font-size:14px">点击 <strong>加载解压缩的扩展</strong>，选择刚才解压出来的 <code>extension</code> 文件夹。</p>
+    <h2 style="margin-top:16px"><span class="step-num">4</span> 完成</h2>
+    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧，点击即可使用。</p>
+  </div>
+</div>
+
+<div class="browser-content" data-content="firefox">
+  <div class="card" style="margin-bottom:0;border:none;padding:0">
+    <h2><span class="step-num">1</span> 打开调试页面</h2>
+    <p style="color:#6b7280;font-size:14px;margin-bottom:12px">在地址栏输入并回车：</p>
+    <div class="url-block">about:debugging#/runtime/this-firefox</div>
+    <h2 style="margin-top:16px"><span class="step-num">2</span> 加载临时扩展</h2>
+    <p style="color:#6b7280;font-size:14px">点击 <strong>临时载入附加组件…</strong>，选择解压出来的 <code>extension</code> 文件夹中的 <code>manifest.json</code> 文件。</p>
+    <h2 style="margin-top:16px"><span class="step-num">3</span> 完成</h2>
+    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧，点击即可使用。</p>
+    <p style="color:#9ca3af;font-size:12px;margin-top:12px">注意：Firefox 临时加载的扩展在浏览器重启后会被移除。如需永久安装，需通过 Firefox Add-ons 站点签名发布。</p>
+  </div>
+</div>
+</div>
+
+<script>
+document.querySelectorAll('.browser-tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.browser-tab').forEach(function(t){t.classList.remove('active')});
+    document.querySelectorAll('.browser-content').forEach(function(c){c.classList.remove('active')});
+    this.classList.add('active');
+    document.querySelector('[data-content="' + this.dataset.browser + '"]').classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
