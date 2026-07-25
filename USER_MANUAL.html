@@ -810,6 +810,7 @@
 (function() {
   var headings = document.querySelectorAll('.section h2, .section h3[id]');
   var navLinks = document.querySelectorAll('.doc-nav a');
+  var navContainer = document.getElementById('docNav');
   if (!headings.length) return;
 
   var observer = new IntersectionObserver(function(entries) {
@@ -823,10 +824,16 @@
     var el = topEntry.target;
     var id = el.tagName === 'H3' ? el.getAttribute('id') : el.closest('.section').getAttribute('id');
     if (!id) return;
+
     navLinks.forEach(function(a) {
       a.classList.toggle('active', a.getAttribute('href') === '#' + id);
     });
-  }, { rootMargin: '-10% 0px -60% 0px', threshold: 0 });
+
+    var activeLink = navContainer.querySelector('a.active');
+    if (activeLink) {
+      activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, { rootMargin: '-10% 0px -35% 0px', threshold: 0 });
 
   headings.forEach(function(h) { observer.observe(h); });
 })();
