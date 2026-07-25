@@ -24,6 +24,7 @@
   <a href="#s2-a" class="sub">区域说明</a>
   <a href="#s2-b" class="sub">响应式布局</a>
   <a href="#s2-c" class="sub">主题切换</a>
+  <a href="#s2-d" class="sub">浏览器扩展</a>
   <a href="#s3">3. 导入书签</a>
   <a href="#s3-a" class="sub">从浏览器导出书签</a>
   <a href="#s3-b" class="sub">导入操作</a>
@@ -203,6 +204,45 @@
       </div>
     </div>
   </div>
+</div>
+
+  <h3 id="s2-d">浏览器扩展</h3>
+  <p>AI云书签提供浏览器扩展插件，兼容 Chrome、Firefox、Edge。点击顶部工具栏的 <strong>"安装扩展"</strong> 按钮可打开安装指引页面。</p>
+
+  <table>
+    <tr><th>步骤</th><th>操作</th></tr>
+    <tr><td>1. 下载</td><td>在安装指引页点击"下载扩展包 (.zip)"，保存到本地</td></tr>
+    <tr><td>2. 解压</td><td>将下载的 .zip 文件解压到本地任意目录</td></tr>
+    <tr><td>3. 加载</td><td>浏览器地址栏输入 <code>chrome://extensions/</code>（Chrome）或 <code>edge://extensions/</code>（Edge）或 <code>about:debugging</code>（Firefox），开启开发者模式，点击"加载已解压的扩展程序"，选择解压后的 <code>extension</code> 文件夹</td></tr>
+    <tr><td>4. 使用</td><td>扩展图标出现在工具栏，点击弹出迷你书签面板：快速搜索、一键添加当前页面、最近书签列表</td></tr>
+  </table>
+
+  <div class="alert" style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:12px 16px;font-size:13px;color:#92400e;margin:16px 0">
+    <strong>注意：</strong>不要直接将 .zip 文件拖入浏览器扩展页面，必须先解压再以"未打包扩展"方式加载。Firefox 临时加载的扩展在浏览器重启后会被移除。
+  </div>
+
+  <div class="mockup" style="margin-top:16px">
+    <div class="mockup-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 扩展弹窗面板预览</div>
+    <div class="mockup-body compact" style="max-width:380px;margin:0 auto">
+      <div class="mockup-row" style="margin-bottom:6px;gap:8px;align-items:center">
+        <div class="mockup-box" style="flex:1;padding:4px 8px;font-size:9px;border-radius:6px;border:1px solid #e2e5ea">搜索书签...</div>
+      </div>
+      <div class="mockup-row" style="gap:4px;margin-bottom:8px">
+        <div class="mockup-btn prim" style="padding:3px 8px;font-size:9px">+ 添加当前页</div>
+        <div class="mockup-btn" style="padding:3px 8px;font-size:9px">打开完整应用</div>
+      </div>
+      <div style="font-size:10px;color:#6b7280;margin-bottom:4px">最近书签</div>
+      <div class="mockup-row" style="margin-bottom:3px;align-items:center;gap:6px">
+        <div class="mockup-box" style="width:14px;height:14px;border-radius:2px;flex-shrink:0"></div>
+        <div style="flex:1;min-width:0"><div class="mockup-box" style="width:80%;height:10px;border-radius:3px;margin-bottom:2px"></div><div class="mockup-box" style="width:55%;height:8px;border-radius:3px;opacity:.5"></div></div>
+      </div>
+      <div class="mockup-row" style="align-items:center;gap:6px">
+        <div class="mockup-box" style="width:14px;height:14px;border-radius:2px;flex-shrink:0"></div>
+        <div style="flex:1;min-width:0"><div class="mockup-box" style="width:65%;height:10px;border-radius:3px;margin-bottom:2px"></div><div class="mockup-box" style="width:45%;height:8px;border-radius:3px;opacity:.5"></div></div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <div class="section" id="s3">
