@@ -71,7 +71,18 @@ body {
 .btn svg{width:14px;height:14px;flex-shrink:0}
 .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
 .btn-primary:hover{background:var(--primary-hover)}
-.bookmark-list{overflow-y:auto;max-height:340px}
+.status-bar{display:none;padding:6px 14px;font-size:11px;text-align:center;transition:all .2s}
+.status-bar.ok{display:block;background:#d1fae5;color:#065f46;border-bottom:1px solid #a7f3d0}
+.status-bar.err{display:block;background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
+.sniff-banner{padding:10px 14px;background:var(--primary-light);border-bottom:1px solid rgba(79,70,229,.15);display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .15s}
+.sniff-banner:hover{background:rgba(79,70,229,.1)}
+.sniff-banner svg{width:16px;height:16px;flex-shrink:0;color:var(--primary)}
+.sniff-banner .sniff-text{flex:1;font-size:12px;color:var(--text)}
+.sniff-banner .sniff-text strong{color:var(--primary)}
+.sniff-banner.done{background:#d1fae5;border-bottom-color:#a7f3d0}
+.sniff-banner.done svg{color:#065f46}
+.sniff-banner.done .sniff-text strong{color:#065f46}
+.count-row{display:flex;justify-content:space-between;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:11px;color:var(--text-secondary)}
 .bookmark-item{
   display:flex;
   align-items:center;
@@ -120,6 +131,24 @@ body {
 
 <div class="search-bar">
   <input type="text" id="searchInput" placeholder="Search bookmarks...">
+</div>
+
+<div class="sniff-banner" id="sniffBanner" title="一键嗅探并导入浏览器全部书签及文件夹结构">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+  <span class="sniff-text">一键嗅探<strong>浏览器全部书签</strong>（含文件夹分组）</span>
+  <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0" id="sniffArrow">&#9654;</span>
+</div>
+
+<div class="status-bar" id="statusBar"></div>
+
+<div class="count-row">
+  <span id="countLabel">书签: 0</span>
+  <span style="color:var(--primary);cursor:pointer" id="btnRefresh">&#x21bb; 刷新</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="all">All</button>
+  <button class="tab" data-tab="recent">Recent</button>
 </div>
 
 <div class="actions">

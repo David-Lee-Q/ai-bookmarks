@@ -23,6 +23,11 @@ h1{font-size:24px;margin-bottom:8px;color:#4f46e5}
 .btn-download:hover{background:#4338ca}
 .btn-download svg{width:18px;height:18px}
 .note{margin-top:12px;font-size:12px;color:#9ca3af}
+.feature-card{background:#fff;border:1px solid #e2e5ea;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+.feature-card h2{font-size:16px;margin-bottom:12px}
+.feature-card ul{padding-left:20px;color:#374151;font-size:14px}
+.feature-card ul li{margin-bottom:6px}
+.url-block{display:inline-block;background:#f3f4f6;padding:4px 10px;border-radius:6px;font-family:monospace;font-size:13px;color:#4f46e5;margin:4px 0;word-break:break-all}
 .browser-tabs{display:flex;gap:0;margin-bottom:0}
 .browser-tab{flex:1;padding:10px 12px;border:1px solid #e2e5ea;border-bottom:none;background:#f9fafb;font-size:13px;font-weight:500;color:#6b7280;cursor:pointer;text-align:center;border-radius:10px 10px 0 0;transition:all .15s}
 .browser-tab:first-child{border-right:none}
@@ -51,6 +56,16 @@ h1{font-size:24px;margin-bottom:8px;color:#4f46e5}
   <div class="note">下载后解压到本地任意目录</div>
 </div>
 
+<div class="feature-card">
+  <h2>核心功能</h2>
+  <ul>
+    <li><strong>一键嗅探浏览器书签</strong> — 点击横幅即可读取 Chrome / Edge / Firefox 全部书签及文件夹分组，无需手动上传书签文件</li>
+    <li>快速搜索 — 输入关键词即时筛选书签</li>
+    <li>快速添加 — 一键保存当前浏览页面</li>
+    <li>打开完整应用 — 跳转到完整 AI 书签管理面板</li>
+  </ul>
+</div>
+
 <div class="browser-tabs">
   <button class="browser-tab active" data-browser="chrome">Chrome</button>
   <button class="browser-tab" data-browser="edge">Edge</button>
@@ -66,8 +81,8 @@ h1{font-size:24px;margin-bottom:8px;color:#4f46e5}
     <p style="color:#6b7280;font-size:14px">打开页面右上角的 <strong>开发者模式</strong> 开关。</p>
     <h2 style="margin-top:16px"><span class="step-num">3</span> 加载扩展</h2>
     <p style="color:#6b7280;font-size:14px">点击 <strong>加载已解压的扩展程序</strong>，选择刚才解压出来的 <code>extension</code> 文件夹。</p>
-    <h2 style="margin-top:16px"><span class="step-num">4</span> 完成</h2>
-    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧，点击即可使用。</p>
+    <h2 style="margin-top:16px"><span class="step-num">4</span> 开始使用</h2>
+    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧。点击弹出迷你面板：顶部横幅可<strong>一键嗅探并导入浏览器全部书签</strong>，下方支持搜索、快速添加、打开完整应用。</p>
   </div>
 </div>
 
@@ -80,8 +95,8 @@ h1{font-size:24px;margin-bottom:8px;color:#4f46e5}
     <p style="color:#6b7280;font-size:14px">打开左下角的 <strong>开发人员模式</strong> 开关。</p>
     <h2 style="margin-top:16px"><span class="step-num">3</span> 加载扩展</h2>
     <p style="color:#6b7280;font-size:14px">点击 <strong>加载解压缩的扩展</strong>，选择刚才解压出来的 <code>extension</code> 文件夹。</p>
-    <h2 style="margin-top:16px"><span class="step-num">4</span> 完成</h2>
-    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧，点击即可使用。</p>
+    <h2 style="margin-top:16px"><span class="step-num">4</span> 开始使用</h2>
+    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧。点击弹出迷你面板：顶部横幅可<strong>一键嗅探并导入浏览器全部书签</strong>，下方支持搜索、快速添加、打开完整应用。</p>
   </div>
 </div>
 
@@ -92,8 +107,8 @@ h1{font-size:24px;margin-bottom:8px;color:#4f46e5}
     <div class="url-block">about:debugging#/runtime/this-firefox</div>
     <h2 style="margin-top:16px"><span class="step-num">2</span> 加载临时扩展</h2>
     <p style="color:#6b7280;font-size:14px">点击 <strong>临时载入附加组件…</strong>，选择解压出来的 <code>extension</code> 文件夹中的 <code>manifest.json</code> 文件。</p>
-    <h2 style="margin-top:16px"><span class="step-num">3</span> 完成</h2>
-    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧，点击即可使用。</p>
+    <h2 style="margin-top:16px"><span class="step-num">3</span> 开始使用</h2>
+    <p style="color:#6b7280;font-size:14px">扩展图标会出现在工具栏右侧。点击弹出迷你面板：顶部横幅可<strong>一键嗅探并导入浏览器全部书签</strong>，下方支持搜索、快速添加、打开完整应用。</p>
     <p style="color:#9ca3af;font-size:12px;margin-top:12px">注意：Firefox 临时加载的扩展在浏览器重启后会被移除。如需永久安装，需通过 Firefox Add-ons 站点签名发布。</p>
   </div>
 </div>
