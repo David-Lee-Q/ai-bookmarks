@@ -11,6 +11,7 @@ rm -f "$OUTPUT"
 cd "$EXT_DIR"
 zip -r "$OUTPUT" \
   manifest.json \
+  background.html \
   background.js \
   popup.html \
   popup.js \
