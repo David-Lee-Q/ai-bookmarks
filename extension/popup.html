@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Cloud Bookmarks</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --bg:#f5f5f7;
+  --surface:#fff;
+  --border:#e2e5ea;
+  --text:#1a1d23;
+  --text-secondary:#6b7280;
+  --primary:#4f46e5;
+  --primary-hover:#4338ca;
+  --radius:8px;
+  --radius-sm:6px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --transition:.15s ease;
+}
+body {
+  width:380px;
+  max-height:520px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:13px;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+.header {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.header svg{width:20px;height:20px;flex-shrink:0}
+.header-title{font-size:14px;font-weight:700;color:var(--primary)}
+.search-bar{padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border)}
+.search-bar input{
+  width:100%;
+  padding:7px 10px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--bg);
+  font-size:12px;
+  outline:none;
+  transition:var(--transition)
+}
+.search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,.1)}
+.actions{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 10px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--bg);
+  color:var(--text);
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:var(--transition)
+}
+.btn:hover{background:var(--surface);box-shadow:var(--shadow)}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-hover)}
+.bookmark-list{overflow-y:auto;max-height:340px}
+.bookmark-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  cursor:pointer;
+  transition:var(--transition);
+  border-bottom:1px solid var(--border)
+}
+.bookmark-item:hover{background:var(--surface)}
+.bookmark-item img{width:16px;height:16px;border-radius:3px;flex-shrink:0}
+.bookmark-info{flex:1;min-width:0}
+.bookmark-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookmark-url{font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookmark-folder{font-size:10px;color:var(--primary);margin-top:1px}
+.empty-state{
+  text-align:center;
+  padding:40px 20px;
+  color:var(--text-secondary);
+  font-size:13px
+}
+.empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.3}
+.footer{padding:8px 14px;text-align:center;font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border);background:var(--surface)}
+.tabs{display:flex;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--border)}
+.tab{
+  padding:8px 12px;
+  border:none;
+  background:none;
+  color:var(--text-secondary);
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:var(--transition)
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+  <span class="header-title">AI Cloud Bookmarks</span>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search bookmarks...">
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="btnAdd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Current
+  </button>
+  <button class="btn" id="btnOpen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Open Full App
+  </button>
+  <button class="btn" id="btnImport">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Import
+  </button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="all">All</button>
+  <button class="tab" data-tab="recent">Recent</button>
+</div>
+
+<div class="bookmark-list" id="bookmarkList">
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <div>No bookmarks yet</div>
+    <div style="font-size:11px;margin-top:4px">Click "Open Full App" to get started</div>
+  </div>
+</div>
+
+<div class="footer">AI Cloud Bookmarks v1.0</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

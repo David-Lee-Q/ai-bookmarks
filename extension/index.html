@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI云书签</title>
+<style>
+:root {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --text: #1a1d23;
+  --text-secondary: #6b7280;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
+  --transition: 0.2s ease;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --text: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --primary: #818cf8;
+  --primary-hover: #6366f1;
+  --primary-light: #1e1b4b;
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --shadow: 0 1px 3px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+}
+
+[data-theme="glass"] {
+  --bg: rgba(255,255,255,.18);
+  --surface: rgba(255,255,255,.4);
+  --border: rgba(0,0,0,.04);
+  --text: #1a1a1e;
+  --text-secondary: #5e5e6a;
+  --primary: #4a8c58;
+  --primary-hover: #3a7a48;
+  --primary-light: rgba(74,140,88,.08);
+  --danger: #e64c66;
+  --danger-hover: #d43a54;
+  --success: #2ea866;
+  --warning: #f59e0b;
+  /* 仅本主题覆盖: 浅绿底玻璃面板需更大圆角与 iOS 设计一致 */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 16px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.025);
+  --shadow-lg: 0 8px 35px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.03);
+}
+
+[data-theme="glass"] body {
+  background: #e8efe6;
+  background-attachment: fixed;
+}
+
+[data-theme="glass"] .header {
+  background: rgba(255,255,255,.35);
+  border-bottom: .5px solid rgba(0,0,0,.04);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+}
+
+[data-theme="glass"] .sidebar {
+  background: rgba(255,255,255,.25);
+  border-right: .5px solid rgba(0,0,0,.03);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+}
+
+[data-theme="glass"] .card {
+  background: rgba(255,255,255,.45);
+  backdrop-filter: blur(36px);
+  -webkit-backdrop-filter: blur(36px);
+  border-radius: 18px;
+  box-shadow: 0 2px 20px rgba(0,0,0,.03),0 0 0 .5px rgba(0,0,0,.02),inset 0 .5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.015),inset 0 0 30px rgba(0,0,0,.01);
+}
+
+[data-theme="glass"] .card:hover {
+  background: rgba(255,255,255,.6);
+  box-shadow: 0 6px 40px rgba(74,140,88,.06),0 0 0 .5px rgba(74,140,88,.1),inset 0 .5px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.01),inset 0 0 40px rgba(74,140,88,.02);
+}
+
+[data-theme="glass"] .modal,
+[data-theme="glass"] .card-preview-popup {
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(44px);
+  -webkit-backdrop-filter: blur(44px);
+  border-radius: 20px;
+  box-shadow: 0 8px 45px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.03),inset 0 .5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.015);
+}
+
+[data-theme="glass"] .graph-header {
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
+}
+
+[data-theme="glass"] .graph-tooltip,
+[data-theme="glass"] .context-menu {
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.025),inset 0 .5px 0 rgba(255,255,255,.55);
+}
+
+[data-theme="glass"] .auth-card {
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(44px);
+  -webkit-backdrop-filter: blur(44px);
+  border-radius: 20px;
+  box-shadow: 0 8px 45px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.03),inset 0 .5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.015);
+}
+
+[data-theme="glass"] .bulk-bar {
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
+  border-radius: 16px;
+}
+
+[data-theme="glass"] .folder-bulk-bar {
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
+  border-radius: 16px;
+}
+
+[data-theme="glass"] .toast {
+  background: rgba(255,255,255,.55);
+  backdrop-filter: blur(42px);
+  -webkit-backdrop-filter: blur(42px);
+  border-radius: 12px;
+}
+
+[data-theme="glass"] .modal-overlay {
+  background: rgba(0,0,0,.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-theme="glass"] .graph-overlay {
+  background: rgba(232,239,230,.75);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+}
+
+[data-theme="glass"] .auth-page {
+  background: rgba(232,239,230,.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+[data-theme="glass"] .btn {
+  background: rgba(255,255,255,.5);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.03),inset 0 .5px 0 rgba(255,255,255,.6);
+}
+
+[data-theme="glass"] .btn:hover {
+  background: rgba(255,255,255,.75);
+}
+
+[data-theme="glass"] .btn-primary {
+  background: var(--primary);
+  box-shadow: 0 2px 10px rgba(74,140,88,.18);
+}
+
+[data-theme="glass"] .btn-primary:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 3px 14px rgba(74,140,88,.28);
+}
+
+[data-theme="glass"] .btn-danger {
+  background: var(--danger);
+}
+
+[data-theme="glass"] .btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+[data-theme="glass"] .header-search input {
+  background: rgba(255,255,255,.45);
+  border-color: rgba(0,0,0,.06);
+  border-radius: 10px;
+}
+
+[data-theme="glass"] .header-search input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74,140,88,.1);
+}
+
+[data-theme="glass"] .grouping-toggle {
+  background: rgba(0,0,0,.02);
+  border-radius: 10px;
+}
+
+[data-theme="glass"] .grouping-toggle button.active {
+  background: rgba(255,255,255,.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+}
+
+[data-theme="glass"] .manual-entry {
+  background: rgba(255,255,255,.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(0,0,0,.04);
+  border-radius: 10px;
+}
+
+[data-theme="glass"] .manual-entry:hover {
+  background: rgba(255,255,255,.75);
+}
+
+[data-theme="glass"] .form-group input,
+[data-theme="glass"] .form-group textarea,
+[data-theme="glass"] .form-group select {
+  background: rgba(255,255,255,.45);
+  border-color: rgba(0,0,0,.06);
+}
+
+[data-theme="glass"] .form-group input:focus,
+[data-theme="glass"] .form-group textarea:focus,
+[data-theme="glass"] .form-group select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74,140,88,.1);
+}
+
+[data-theme="glass"] .card-status {
+  box-shadow: 0 0 6px rgba(0,0,0,.08);
+}
+
+[data-theme="glass"] .card-favicon {
+  border-radius: 6px;
+}
+
+[data-theme="glass"] .tag {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+[data-theme="glass"] .menu-item {
+  border-radius: 10px;
+}
+
+[data-theme="glass"] .tree-item {
+  border-radius: 10px;
+}
+
+[data-theme="glass"] .tree-item:hover {
+  background: rgba(255,255,255,.3);
+}
+
+[data-theme="glass"] .tree-item.active {
+  background: rgba(255,255,255,.4);
+  color: var(--text);
+}
+
+[data-theme="glass"] .progress-bar {
+  background: rgba(0,0,0,.04);
+}
+
+[data-theme="glass"] .badge {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+button{cursor:pointer;font-family:inherit;font-size:inherit}
+input,textarea,select{font-family:inherit;font-size:inherit}
+
+.app{display:flex;flex-direction:column;height:100vh}
+
+.header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:var(--primary);white-space:nowrap}
+.header-logo svg{width:24px;height:24px;flex-shrink:0}
+.header-search{flex:1;max-width:480px;position:relative}
+.header-search input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);outline:none;transition:var(--transition)}
+.header-search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.header-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-secondary);width:18px;height:18px}
+.header-actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;white-space:nowrap;transition:all .15s ease;transform:translateY(0)}
+.btn:hover{background:var(--bg);transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-hover);box-shadow:0 3px 14px rgba(79,70,229,.35);transform:translateY(-1px)}
+.btn-primary:active{background:var(--primary);transform:translateY(0);box-shadow:0 1px 3px rgba(79,70,229,.2)}
+.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-danger:hover{background:var(--danger-hover);box-shadow:0 3px 14px rgba(239,68,68,.35);transform:translateY(-1px)}
+.btn-danger:active{transform:translateY(0);box-shadow:none}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-ghost{border:none;background:transparent;padding:4px 6px;color:var(--text-secondary)}
+.btn-ghost:hover{color:var(--text);background:var(--bg);transform:none;box-shadow:none}
+
+.main{display:flex;flex:1;overflow:hidden}
+
+.sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;font-size:13px;font-weight:600;color:var(--text-secondary)}
+
+.grouping-toggle{display:flex;background:var(--bg);border-radius:var(--radius-sm);padding:2px;margin:0 12px 10px}
+.grouping-toggle button{flex:1;padding:5px 8px;border:none;border-radius:4px;background:transparent;color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.grouping-toggle button:hover{color:var(--text)}
+.grouping-toggle button.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow)}
+.sidebar-tree{flex:1;overflow-y:auto;padding:8px}
+.tree-item{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;transition:var(--transition);color:var(--text);user-select:none}
+.tree-item:hover{background:var(--bg)}
+.tree-item.active{background:var(--primary-light);color:var(--primary);font-weight:500}
+.tree-item svg{width:16px;height:16px;flex-shrink:0;color:var(--text-secondary)}
+.tree-item.active svg{color:var(--primary)}
+.tree-item .count{font-size:11px;color:var(--text-secondary);margin-left:auto}
+.tree-children{margin-left:18px}
+.tree-toggle{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s}
+.tree-toggle.expanded{transform:rotate(90deg)}
+.tree-toggle svg{width:12px;height:12px}
+
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.content-scroll{flex:1;overflow-y:auto;padding:20px}
+
+.section-title{font-size:15px;font-weight:600;margin-bottom:12px;color:var(--text);display:flex;align-items:center;gap:6px}
+.section-title svg{width:18px;height:18px;color:var(--warning)}
+
+.recommend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:28px}
+.bookmark-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;transition:all .3s cubic-bezier(.25,0,0,1);display:flex;flex-direction:column;gap:8px;position:relative;cursor:pointer;transform:translateY(0) scale(1)}
+.card:hover{border-color:var(--primary);box-shadow:0 12px 35px rgba(79,70,229,.22),0 4px 12px rgba(0,0,0,.1);transform:translateY(-6px) scale(1.04);background:var(--primary-light)}
+.card-favicon{width:20px;height:20px;border-radius:4px;flex-shrink:0}
+.card-header{display:flex;align-items:flex-start;gap:8px}
+.card-title{font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-word}
+.card-title a{color:var(--text);text-decoration:none}
+.card-title a:hover{color:var(--primary)}
+.card-url{font-size:11px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-desc{font-size:12px;color:var(--text-secondary);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;background:var(--primary-light);color:var(--primary);border-radius:12px;font-size:11px;cursor:pointer;transition:var(--transition)}
+.tag:hover{background:var(--primary);color:#fff}
+.card-actions{display:flex;gap:4px;position:absolute;top:6px;right:6px;opacity:0;transition:opacity .15s}
+.card:hover .card-actions{opacity:1}
+.card-status{position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%}
+.card-status.alive{background:var(--success)}
+.card-status.dead{background:var(--danger)}
+.card-status.unknown{background:var(--warning)}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-secondary)}
+.empty-state svg{width:64px;height:64px;margin-bottom:16px;color:var(--border)}
+.empty-state h3{font-size:16px;margin-bottom:8px;color:var(--text)}
+.empty-state p{font-size:13px;max-width:400px;margin:0 auto 20px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:200;animation:fadeIn .15s}
+.modal{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:90%;max-width:500px;max-height:85vh;display:flex;flex-direction:column;animation:slideUp .2s}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-size:16px;font-weight:600}
+.modal-body{flex:1;overflow-y:auto;padding:20px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px;border-top:1px solid var(--border)}
+
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text)}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);outline:none;transition:var(--transition)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-hint{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.form-error{font-size:11px;color:var(--danger);margin-top:2px}
+
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;box-shadow:var(--shadow-lg);animation:slideIn .25s;display:flex;align-items:center;gap:8px;max-width:360px}
+.toast-success{background:#059669;color:#fff}
+.toast-error{background:var(--danger);color:#fff}
+.toast-warning{background:var(--warning);color:#1a1d23}
+.toast-info{background:var(--primary);color:#fff}
+.toast svg{width:18px;height:18px;flex-shrink:0}
+
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:12px}
+.progress-bar-fill{height:100%;background:var(--primary);border-radius:2px;transition:width .3s}
+
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.badge-success{background:#d1fae5;color:#065f46}
+.badge-danger{background:#fee2e2;color:#991b1b}
+.badge-warning{background:#fef3c7;color:#92400e}
+
+.card-preview-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:350;display:none;align-items:center;justify-content:center;animation:fadeIn .15s}
+.card-preview-overlay.open{display:flex}
+.card-preview-popup{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:70vw;max-width:960px;aspect-ratio:16/9;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp .2s}
+.card-preview-popup .pp-header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.card-preview-popup .pp-header img{width:20px;height:20px;border-radius:3px;flex-shrink:0}
+.card-preview-popup .pp-header .pp-title{font-size:14px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-preview-popup .pp-body{flex:1;overflow:hidden;position:relative;background:#fff}
+.card-preview-popup .pp-body iframe{width:100%;height:100%;border:none;display:block}
+.card-preview-popup .pp-body .pp-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:20px;color:var(--text-secondary);font-size:13px}
+.card-preview-popup .pp-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);flex-shrink:0}
+.card-preview-popup .pp-footer .pp-meta{font-size:11px;color:var(--text-secondary);display:flex;gap:10px;flex-wrap:wrap}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:1024px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:150;transform:translateX(-100%);transition:transform .25s;width:280px}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:149;display:none}
+  .sidebar-backdrop.open{display:block}
+  .menu-btn{display:inline-flex!important}
+  .content-scroll{padding:16px}
+  .recommend-grid,.bookmark-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .card-preview-popup{width:85vw;max-width:none}
+}
+@media(max-width:768px){
+  .header{padding:10px 14px;gap:8px}
+  .header-actions{gap:4px}
+  .header-actions .btn{padding:7px 10px;font-size:12px}
+  .header-actions .btn span.btn-label{display:none}
+  .recommend-grid,.bookmark-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .card{padding:12px}
+  .card-title{font-size:13px}
+  .card-url{font-size:10px}
+  .content-scroll{padding:12px}
+  .modal{width:95%;max-width:none}
+  .grouping-toggle button{font-size:11px;padding:4px 6px}
+  .card-preview-popup{width:90vw}
+  .graph-header{padding:10px 14px}
+  .graph-header h2{font-size:14px}
+  .graph-header .legend{display:none}
+  .graph-stats{font-size:10px}
+  .graph-actions{bottom:12px;right:12px}
+  .graph-actions .btn{width:36px;height:36px;padding:4px;font-size:16px}
+}
+@media(max-width:640px){
+  .header{padding:8px 10px;gap:6px}
+  .header-search{max-width:none;flex:1}
+  .header-search input{padding:7px 8px 7px 30px;font-size:13px}
+  .header-search svg{left:8px;width:14px;height:14px}
+  .header-logo{font-size:15px}
+  .header-logo svg{width:20px;height:20px}
+  .header-actions .btn svg{width:18px;height:18px}
+  .btn{font-size:12px;padding:6px 8px}
+  .btn span.btn-label{display:none}
+  .btn svg{width:18px;height:18px}
+  .recommend-grid,.bookmark-grid{grid-template-columns:1fr;gap:8px}
+  .content-scroll{padding:10px}
+  .section-title{font-size:14px}
+  .card{padding:10px;gap:6px}
+  .card-title{font-size:13px}
+  .card-preview-overlay{display:none!important}
+  .auth-card{padding:24px;width:92%}
+  .auth-card h1{font-size:18px}
+  .toast-container{left:10px;right:10px;bottom:10px}
+  .toast{font-size:12px;padding:10px 12px;max-width:none}
+}
+@media(min-width:1025px){.menu-btn{display:none!important}}
+
+@media(hover:none) and (pointer:coarse){
+  .card-preview-overlay{display:none!important}
+  .card{cursor:default}
+  .card:hover{transform:none;box-shadow:var(--shadow)}
+}
+.context-menu{position:fixed;z-index:250;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:4px 0;min-width:140px;animation:fadeIn .1s}
+.context-menu-item{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;cursor:pointer;transition:background .1s}
+.context-menu-item:hover{background:var(--bg)}
+.context-menu-item.danger{color:var(--danger)}
+.context-menu-item svg{width:15px;height:15px;flex-shrink:0}
+.context-menu-divider{height:1px;background:var(--border);margin:4px 0}
+
+.bulk-bar{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--primary-light);border:1px solid var(--primary);border-radius:var(--radius);margin-bottom:12px;font-size:13px;animation:slideUp .15s}
+.bulk-bar .count{font-weight:600;color:var(--primary);margin-right:auto}
+
+.folder-bulk-bar{display:none;flex-direction:column;gap:6px;padding:8px 12px;background:#fef2f2;border-bottom:1px solid #fecaca;font-size:12px}
+.folder-bulk-bar .bulk-bar-row{display:flex;align-items:center;gap:6px}
+.folder-bulk-bar .count{font-weight:600;color:var(--danger);margin-right:auto}
+.folder-bulk-bar .btn{font-size:11px;padding:3px 8px}
+
+.tree-item.dragging{opacity:.4}
+.tree-item.drag-over{border:2px dashed var(--primary);border-radius:var(--radius-sm);background:var(--primary-light)}
+.tree-item.drag-over-top{border-top:2px solid var(--primary)}
+.tree-item.drag-over-bottom{border-bottom:2px solid var(--primary)}
+
+.tree-item.folder-selected{background:var(--primary-light);outline:2px solid var(--primary);outline-offset:-2px}
+.tree-folder-check{width:16px;height:16px;border-radius:3px;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:none;align-items:center;justify-content:center;margin-right:2px}
+.tree-folder-check.checked{background:var(--primary);border-color:var(--primary)}
+.tree-folder-check.checked::after{content:'';display:block;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-1px}
+.folder-select-mode .tree-folder-check{display:inline-flex}
+
+.card-check{position:absolute;top:8px;left:8px;z-index:2;width:18px;height:18px;border-radius:4px;border:2px solid var(--border);background:var(--surface);cursor:pointer;display:none;transition:var(--transition)}
+.card:hover .card-check,.select-mode .card-check{display:flex;align-items:center;justify-content:center}
+.card-check.checked{background:var(--primary);border-color:var(--primary)}
+.card-check.checked::after{content:'';display:block;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-1px}
+.card.selected{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light)}
+
+.auth-page{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:400}
+.auth-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:32px;width:90%;max-width:380px}
+.auth-card h1{font-size:20px;font-weight:700;color:var(--primary);margin-bottom:4px}
+.auth-card .subtitle{font-size:13px;color:var(--text-secondary);margin-bottom:24px}
+.auth-card .form-group{margin-bottom:14px}
+.auth-card .form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.auth-card .form-group input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);outline:none;transition:var(--transition)}
+.auth-card .form-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.auth-card .btn-submit{width:100%;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition);margin-top:2px}
+.auth-card .btn-submit:hover{background:var(--primary-hover)}
+.auth-card .auth-switch{text-align:center;margin-top:14px;font-size:13px;color:var(--text-secondary)}
+.auth-card .auth-switch a{color:var(--primary);cursor:pointer;font-weight:500;text-decoration:none}
+.auth-card .auth-error{font-size:12px;color:var(--danger);min-height:18px;margin-top:-6px;margin-bottom:2px}
+.user-menu{display:flex;align-items:center;gap:8px;margin-left:auto;padding-left:12px;border-left:1px solid var(--border)}
+.theme-switcher{display:flex;align-items:center}
+.theme-switcher .btn{display:flex;align-items:center;justify-content:center;padding:5px}
+.user-menu .username{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}
+
+.graph-overlay{position:fixed;inset:0;background:rgba(248,249,250,.97);z-index:300;display:none;flex-direction:column}
+.graph-overlay.open{display:flex}
+.graph-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);z-index:301}
+.graph-header h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.graph-header .legend{display:flex;gap:12px;font-size:11px;color:var(--text-secondary)}
+.graph-header .legend span{display:flex;align-items:center;gap:4px}
+.graph-header .legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.graph-canvas-wrap{flex:1;position:relative;overflow:hidden;cursor:grab}
+.graph-canvas-wrap:active{cursor:grabbing}
+.graph-canvas-wrap canvas{display:block}
+.graph-tooltip{position:absolute;z-index:302;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;box-shadow:var(--shadow-lg);pointer-events:none;max-width:280px;display:none}
+.graph-tooltip .tt-title{font-weight:600;font-size:13px;margin-bottom:2px;color:var(--text)}
+.graph-tooltip .tt-url{color:var(--primary);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}
+.graph-tooltip .tt-info{color:var(--text-secondary);font-size:11px}
+.graph-actions{position:absolute;bottom:16px;right:16px;display:flex;gap:6px;z-index:301}
+.graph-stats{position:absolute;bottom:16px;left:16px;font-size:11px;color:var(--text-secondary);z-index:301}
+
+.manual-entry{position:fixed;bottom:20px;left:20px;z-index:310;display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:12px;text-decoration:none;box-shadow:var(--shadow);transition:all .15s ease}
+.manual-entry:hover{color:var(--primary);border-color:var(--primary);box-shadow:0 3px 14px rgba(79,70,229,.15);transform:translateY(-1px)}
+.manual-entry:active{transform:translateY(0)}
+.manual-entry svg{width:15px;height:15px;flex-shrink:0}
+@media(max-width:640px){.manual-entry{bottom:12px;left:12px;padding:6px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app" id="appMain" style="display:none">
+  <header class="header">
+    <button class="btn btn-ghost menu-btn" onclick="App.toggleSidebar()" title="菜单">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <div class="header-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      AI云书签
+    </div>
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="搜索书签标题、URL、描述或标签..." oninput="App.onSearch(this.value)">
+    </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="App.showAddBookmarkModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="btn-label">添加书签</span>
+        </button>
+        <button class="btn" onclick="App.importBookmarks()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          <span class="btn-label">导入</span>
+        </button>
+        <button class="btn" onclick="App.exportBookmarks()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 21V3"/></svg>
+          <span class="btn-label">导出</span>
+        </button>
+        <button class="btn" id="btnCheckLinks" onclick="App.checkLinks()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          <span class="btn-label">检测链接</span>
+        </button>
+        <button class="btn" onclick="App.toggleBloodline()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 12a9 9 0 0118 0"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+          <span class="btn-label">链接血缘</span>
+        </button>
+        <div class="theme-switcher" id="themeSwitcher" title="切换主题">
+          <button class="btn btn-ghost btn-sm" onclick="Theme.cycle()" id="btnTheme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="themeIcon" style="width:16px;height:16px">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+        </div>
+        <div class="user-menu" id="userMenu">
+          <span class="username" id="userName"></span>
+          <button class="btn btn-ghost btn-sm" onclick="Auth.logout()" title="退出登录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+  </header>
+
+  <div class="main">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="App.toggleSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span id="sidebarTitle">文件夹</span>
+        <div class="sidebar-actions" id="sidebarActions" style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-sm" id="btnFolderMulti" onclick="App.toggleFolderSelectMode()" title="多选文件夹" style="font-size:11px">多选</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.showAddFolderModal()" title="新建文件夹" id="btnNewFolder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="grouping-toggle" id="groupingToggle">
+        <button data-mode="original" class="active" onclick="App.toggleGrouping('original')">原始</button>
+        <button data-mode="ai" onclick="App.toggleGrouping('ai')">AI 分组</button>
+      </div>
+      <div class="folder-bulk-bar" id="folderBulkBar">
+        <div class="bulk-bar-row">
+          <span class="count">已选 0 个文件夹</span>
+          <button class="btn btn-sm" onclick="App.selectAllFolders()">全选</button>
+          <button class="btn btn-sm" onclick="App.deselectAllFolders()">取消</button>
+          <button class="btn btn-sm btn-danger" onclick="App.bulkClearFolders()">清空</button>
+          <button class="btn btn-sm btn-danger" onclick="App.bulkDeleteFolders()">删除</button>
+        </div>
+      </div>
+      <div class="sidebar-tree" id="folderTree"></div>
+    </aside>
+
+    <main class="content">
+      <div class="content-scroll" id="contentScroll">
+        <div id="recommendSection"></div>
+        <div class="bulk-bar" id="bulkBar">
+          <span class="count" id="bulkCount">已选 0 项</span>
+          <button class="btn btn-sm" onclick="App.selectAll()">全选</button>
+          <button class="btn btn-sm" onclick="App.deselectAll()">取消全选</button>
+          <button class="btn btn-danger btn-sm" onclick="App.bulkDelete()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            批量删除
+          </button>
+          <button class="btn btn-sm" onclick="App.deselectAll()">退出选择</button>
+        </div>
+        <div class="section-title" id="bookmarkSectionTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          全部书签
+          <span id="bookmarkCount" style="font-size:12px;color:var(--text-secondary);font-weight:400;margin-left:4px"></span>
+        </div>
+        <div class="tag-cloud" id="tagCloud" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px"></div>
+        <div class="bookmark-grid" id="bookmarkGrid"></div>
+        <div class="empty-state" id="emptyState" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <h3>还没有书签</h3>
+          <p>点击"添加书签"手动创建，或点击"导入"从浏览器书签文件批量导入</p>
+          <button class="btn btn-primary" onclick="App.importBookmarks()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            导入书签
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="authPage" class="auth-page">
+  <div class="auth-card">
+    <h1>AI云书签</h1>
+    <p class="subtitle">登录以管理你的书签</p>
+    <div class="form-group">
+      <label>用户名</label>
+      <input type="text" id="authUsername" placeholder="输入用户名" autocomplete="username" onkeydown="if(event.key==='Enter')Auth.submit()">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="password" id="authPassword" placeholder="输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')Auth.submit()">
+    </div>
+    <div id="authError" class="auth-error"></div>
+    <button class="btn-submit" id="authSubmitBtn" onclick="Auth.submit()">登 录</button>
+    <div class="auth-switch" id="authSwitch">
+      没有账号？<a onclick="Auth.toggleMode()">注册</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<div id="modalContainer"></div>
+<div class="card-preview-overlay" id="cardPreview">
+  <div class="card-preview-popup" id="cardPreviewPopup">
+    <div class="pp-header">
+      <img src="" id="ppFavicon" onerror="this.style.display='none'" />
+      <span class="pp-title" id="ppTitle"></span>
+    </div>
+    <div class="pp-body" id="ppBody"></div>
+    <div class="pp-footer">
+      <span class="pp-meta" id="ppFooterMeta"></span>
+      <div style="display:flex;gap:6px">
+        <a href="#" target="_blank" class="btn btn-primary btn-sm" id="ppOpenBtn">打开原链接</a>
+        <button class="btn btn-sm" onclick="App.closeCardPreview()">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="context-menu" id="contextMenu" style="display:none"></div>
+
+<div class="graph-overlay" id="graphOverlay">
+  <div class="graph-header">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="width:20px;height:20px"><circle cx="12" cy="12" r="3"/><path d="M3 12a9 9 0 0118 0"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+      链接血缘图谱
+    </h2>
+    <div class="legend">
+      <span><span class="dot" style="background:#6366f1"></span> 相同域名</span>
+      <span><span class="dot" style="background:#10b981"></span> 路径关联</span>
+      <span><span class="dot" style="background:#f59e0b"></span> 标签关联</span>
+    </div>
+    <button class="btn" onclick="App.toggleBloodline()" style="font-size:12px">关闭</button>
+  </div>
+  <div class="graph-canvas-wrap" id="graphCanvasWrap">
+    <canvas id="graphCanvas"></canvas>
+    <div class="graph-tooltip" id="graphTooltip"></div>
+    <div class="graph-stats" id="graphStats"></div>
+    <div class="graph-actions">
+      <button class="btn btn-sm" onclick="BloodlineGraph.zoomIn()" title="放大">+</button>
+      <button class="btn btn-sm" onclick="BloodlineGraph.zoomOut()" title="缩小">-</button>
+      <button class="btn btn-sm" onclick="BloodlineGraph.resetView()" title="重置">O</button>
+    </div>
+  </div>
+</div>
+
+<a href="/USER_MANUAL.html" target="_blank" rel="noopener noreferrer" class="manual-entry" title="用户操作手册">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+  操作手册
+</a>
+
+<script>
+// ============ Auth ============
+const Auth = {
+  _mode: 'login',
+
+  async _hash(password) {
+    const data = new TextEncoder().encode(password);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+  },
+
+  _getUsers() {
+    try { return JSON.parse(localStorage.getItem('bm_users')) || []; }
+    catch { return []; }
+  },
+
+  _saveUsers(users) { localStorage.setItem('bm_users', JSON.stringify(users)); },
+
+  _setSession(user) {
+    localStorage.setItem('bm_session', JSON.stringify({
+      userId: user.id, username: user.username, loginTime: Date.now()
+    }));
+  },
+
+  getSession() {
+    try { return JSON.parse(localStorage.getItem('bm_session')) || null; }
+    catch { return null; }
+  },
+
+  async submit() {
+    const username = document.getElementById('authUsername').value.trim();
+    const password = document.getElementById('authPassword').value;
+    const errEl = document.getElementById('authError');
+    if (!username || !password) { errEl.textContent = '请输入用户名和密码'; return; }
+    if (username.length < 2) { errEl.textContent = '用户名至少 2 个字符'; return; }
+    if (password.length < 4) { errEl.textContent = '密码至少 4 位'; return; }
+
+    const users = this._getUsers();
+    const hash = await this._hash(password);
+
+    if (this._mode === 'register') {
+      if (users.some(u => u.username === username)) { errEl.textContent = '用户名已存在'; return; }
+      const user = { id: 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2), username, passwordHash: hash, createdAt: Date.now() };
+      users.push(user);
+      this._saveUsers(users);
+      this._setSession(user);
+      App.onLogin(user);
+    } else {
+      const user = users.find(u => u.username === username);
+      if (!user || user.passwordHash !== hash) { errEl.textContent = '用户名或密码错误'; return; }
+      this._setSession(user);
+      App.onLogin(user);
+    }
+  },
+
+  toggleMode() {
+    this._mode = this._mode === 'login' ? 'register' : 'login';
+    document.getElementById('authSubmitBtn').textContent = this._mode === 'login' ? '登 录' : '注 册';
+    document.querySelector('.auth-card .subtitle').textContent = this._mode === 'login' ? '登录以管理你的书签' : '创建账号开始使用';
+    document.getElementById('authSwitch').innerHTML = this._mode === 'login'
+      ? '没有账号？<a onclick="Auth.toggleMode()">注册</a>'
+      : '已有账号？<a onclick="Auth.toggleMode()">登录</a>';
+    document.getElementById('authError').textContent = '';
+  },
+
+  logout() {
+    localStorage.removeItem('bm_session');
+    location.reload();
+  }
+};
+
+// ============ Theme ============
+const Theme = {
+  _themes: ['light', 'dark', 'glass'],
+
+  _labels: { light: '白天', dark: '黑夜', glass: '玻璃' },
+
+  _icons: {
+    light: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    dark: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
+    glass: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/><rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"/><line x1="8" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="1" opacity=".35"/><line x1="8" y1="12.5" x2="13" y2="12.5" stroke="currentColor" stroke-width=".8" opacity=".2"/>',
+  },
+
+  get() {
+    return document.documentElement.getAttribute('data-theme') || 'light';
+  },
+
+  set(theme) {
+    if (!this._themes.includes(theme)) theme = 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('bm_theme', theme);
+    this._updateUI();
+  },
+
+  cycle() {
+    const current = this.get();
+    const idx = this._themes.indexOf(current);
+    const next = this._themes[(idx + 1) % this._themes.length];
+    this.set(next);
+  },
+
+  _updateUI() {
+    const theme = this.get();
+    const icon = document.getElementById('themeIcon');
+    const btn = document.getElementById('btnTheme');
+    if (icon) icon.innerHTML = this._icons[theme];
+    if (btn) btn.title = '主题：' + this._labels[theme] + ' - 点击切换';
+  },
+
+  init() {
+    const saved = localStorage.getItem('bm_theme') || 'light';
+    this.set(saved);
+  }
+};
+
+// ============ Store ============
+const Store = {
+  _userId: null,
+
+  init(userId) {
+    this._userId = userId;
+    this._key = 'bm_data_' + userId + '_bookmarks';
+    this._folderKey = 'bm_data_' + userId + '_folders';
+    localStorage.removeItem('bm_data_' + userId + '_orig_bookmarks');
+    this._dedupFolders();
+  },
+
+  _dedupFolders() {
+    const folders = this.getFolders();
+    const seen = new Map();
+    const result = [];
+    const idMap = {};
+    let changed = false;
+    for (const f of folders) {
+      if (seen.has(f.name)) {
+        idMap[f.id] = seen.get(f.name);
+        changed = true;
+        continue;
+      }
+      seen.set(f.name, f.id);
+      result.push(f);
+    }
+    if (changed) {
+      this._saveFolders(result);
+      const bms = this.getBookmarks();
+      let bmChanged = false;
+      for (const bm of bms) {
+        if (bm.folderId && idMap[bm.folderId]) {
+          bm.folderId = idMap[bm.folderId];
+          bmChanged = true;
+        }
+      }
+      if (bmChanged) this._saveBookmarks(bms);
+    }
+  },
+
+  getBookmarks() {
+    try { return JSON.parse(localStorage.getItem(this._key)) || []; }
+    catch { return []; }
+  },
+
+  getFolders() {
+    try { return JSON.parse(localStorage.getItem(this._folderKey)) || []; }
+    catch { return []; }
+  },
+
+  _saveBookmarks(data) {
+    try {
+      localStorage.setItem(this._key, JSON.stringify(data));
+    } catch(e) {
+      if (e.name === 'QuotaExceededError') {
+        App.notify('存储空间不足，请导出备份后清理部分书签', 'error');
+      }
+    }
+  },
+
+  _saveFolders(data) {
+    localStorage.setItem(this._folderKey, JSON.stringify(data));
+  },
+
+  generateId() { return crypto.randomUUID(); },
+
+  addBookmark(bm) {
+    const list = this.getBookmarks();
+    bm.id = this.generateId();
+    bm.clickCount = 0;
+    bm.isAlive = null;
+    bm.lastChecked = null;
+    bm.createdAt = Date.now();
+    bm.updatedAt = Date.now();
+    list.push(bm);
+    this._saveBookmarks(list);
+    return bm;
+  },
+
+  updateBookmark(id, data) {
+    const list = this.getBookmarks();
+    const idx = list.findIndex(b => b.id === id);
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...data, updatedAt: Date.now() };
+    this._saveBookmarks(list);
+    return list[idx];
+  },
+
+  deleteBookmark(id) {
+    const list = this.getBookmarks().filter(b => b.id !== id);
+    this._saveBookmarks(list);
+  },
+
+  deleteBookmarks(ids) {
+    const idSet = new Set(ids);
+    const list = this.getBookmarks().filter(b => !idSet.has(b.id));
+    this._saveBookmarks(list);
+  },
+
+  incrementClick(id) {
+    const list = this.getBookmarks();
+    const bm = list.find(b => b.id === id);
+    if (bm) { bm.clickCount = (bm.clickCount || 0) + 1; }
+    this._saveBookmarks(list);
+  },
+
+  addFolder(folder) {
+    const list = this.getFolders();
+    folder.id = this.generateId();
+    folder.createdAt = Date.now();
+    list.push(folder);
+    this._saveFolders(list);
+    return folder;
+  },
+
+  updateFolder(id, data) {
+    const list = this.getFolders();
+    const idx = list.findIndex(f => f.id === id);
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...data };
+    this._saveFolders(list);
+    return list[idx];
+  },
+
+  deleteFolder(id) {
+    const folders = this.getFolders();
+    const bookmarks = this.getBookmarks();
+    const childFolders = folders.filter(f => f.parentId === id);
+    childFolders.forEach(f => { this.updateFolder(f.id, { parentId: null }); });
+    const childBookmarks = bookmarks.filter(b => b.folderId === id);
+    childBookmarks.forEach(b => { this.updateBookmark(b.id, { folderId: null }); });
+    const updatedFolders = folders.filter(f => f.id !== id);
+    this._saveFolders(updatedFolders);
+  },
+
+  importData(bookmarks, folders) {
+    const existing = this.getBookmarks();
+    const existingFolders = this.getFolders();
+    const urlSet = new Set(existing.map(b => b.url));
+    let added = 0;
+    const folderIdMap = {};
+
+    // Deduplicate folders by normalized name
+    const existingNames = new Map();
+    existingFolders.forEach(f => existingNames.set(f.name, f.id));
+    folders.forEach(f => {
+      const normalized = f.name;
+      if (existingNames.has(normalized)) {
+        folderIdMap[f.id] = existingNames.get(normalized);
+        return; // Skip this folder, it already exists
+      }
+      const oldId = f.id;
+      f.id = this.generateId();
+      f.createdAt = Date.now();
+      folderIdMap[oldId] = f.id;
+      existingNames.set(normalized, f.id);
+      existingFolders.push(f);
+    });
+    existingFolders.forEach(f => {
+      if (f.parentId && folderIdMap[f.parentId]) {
+        f.parentId = folderIdMap[f.parentId];
+      }
+    });
+    bookmarks.forEach(bm => {
+      if (urlSet.has(bm.url)) return;
+      bm.id = this.generateId();
+      if (bm.folderId && folderIdMap[bm.folderId]) {
+        bm.folderId = folderIdMap[bm.folderId];
+      }
+      bm.clickCount = 0;
+      bm.isAlive = null;
+      bm.lastChecked = null;
+      bm.createdAt = Date.now();
+      bm.updatedAt = Date.now();
+      existing.push(bm);
+      urlSet.add(bm.url);
+      added++;
+    });
+    this._saveBookmarks(existing);
+    this._saveFolders(existingFolders);
+    return { added, total: bookmarks.length };
+  },
+
+  getUsage() {
+    let total = 0;
+    for (let key in localStorage) {
+      if (localStorage.hasOwnProperty(key)) {
+        total += localStorage[key].length * 2;
+      }
+    }
+    return total;
+  },
+
+  backupOriginal() {
+    this._updateOrigBackup();
+    localStorage.setItem('bm_data_' + this._userId + '_grouping', 'ai');
+  },
+
+  _updateOrigBackup() {
+    this._dedupFolders();
+    const foldersJson = localStorage.getItem(this._folderKey) || '[]';
+    if (foldersJson.length > 4) {
+      localStorage.setItem('bm_data_' + this._userId + '_orig_folders', foldersJson);
+    }
+    const bms = this.getBookmarks();
+    const map = {};
+    bms.forEach(bm => { if (bm.folderId) map[bm.id] = bm.folderId; });
+    localStorage.setItem('bm_data_' + this._userId + '_orig_bm_map', JSON.stringify(map));
+  },
+
+  restoreOriginal() {
+    const origFd = localStorage.getItem('bm_data_' + this._userId + '_orig_folders');
+    if (origFd !== null && origFd.length > 4) {
+      localStorage.setItem(this._folderKey, origFd);
+      this._dedupFolders();
+    }
+    const mapStr = localStorage.getItem('bm_data_' + this._userId + '_orig_bm_map');
+    if (mapStr !== null && mapStr.length > 4) {
+      const bms = this.getBookmarks();
+      const map = JSON.parse(mapStr);
+      if (Object.keys(map).length > 0) {
+        let changed = false;
+        bms.forEach(bm => {
+          const origFid = map[bm.id];
+          if (origFid !== undefined && bm.folderId !== origFid) {
+            bm.folderId = origFid;
+            changed = true;
+          }
+        });
+        if (changed) this._saveBookmarks(bms);
+      }
+    }
+    localStorage.setItem('bm_data_' + this._userId + '_grouping', 'original');
+  },
+
+  getGroupingMode() {
+    return localStorage.getItem('bm_data_' + this._userId + '_grouping') || 'original';
+  },
+
+  hasOriginalBackup() {
+    return localStorage.getItem('bm_data_' + this._userId + '_orig_folders') !== null;
+  },
+
+  _clearOriginal() {
+    localStorage.removeItem('bm_data_' + this._userId + '_orig_folders');
+    localStorage.removeItem('bm_data_' + this._userId + '_orig_bm_map');
+  }
+};
+
+// ============ ImportService ============
+const ImportService = {
+  parseHTML(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const bookmarks = [];
+    const folders = [];
+
+    function processDL(dl, parentId) {
+      if (!dl) return;
+      let childFolderId = parentId;
+      for (const child of dl.children) {
+        if (child.tagName === 'DT') {
+          const h3 = child.querySelector(':scope > H3');
+          const a = child.querySelector(':scope > A');
+          const subDl = child.querySelector(':scope > DL');
+
+          if (h3) {
+            const folder = {
+              id: 'imported_' + Math.random().toString(36).slice(2),
+              name: h3.textContent.trim(),
+              parentId: parentId || null
+            };
+            folders.push(folder);
+            childFolderId = folder.id;
+            if (subDl) processDL(subDl, folder.id);
+          } else if (a) {
+            const href = a.getAttribute('href') || '';
+            if (!href || href.startsWith('javascript:') || href.startsWith('#')) continue;
+            const addDate = a.getAttribute('add_date');
+            const icon = a.getAttribute('icon') || '';
+            bookmarks.push({
+              url: href,
+              title: a.textContent.trim() || href,
+              description: '',
+              tags: a.getAttribute('tags') ? a.getAttribute('tags').split(',').map(t => t.trim()).filter(Boolean) : [],
+              folderId: parentId || null,
+              favicon: icon || ImportService._guessFavicon(href),
+              createdAt: addDate ? parseInt(addDate) * 1000 : Date.now(),
+              updatedAt: Date.now()
+            });
+          }
+          if (subDl && !h3) processDL(subDl, parentId);
+        } else if (child.tagName === 'DL') {
+          processDL(child, childFolderId);
+        }
+      }
+    }
+
+    processDL(doc.querySelector('DL'), null);
+    return { bookmarks, folders, stats: { totalBookmarks: bookmarks.length, totalFolders: folders.length } };
+  },
+
+  _guessFavicon(url) {
+    try {
+      const u = new URL(url);
+      return `${u.protocol}//${u.hostname}/favicon.ico`;
+    } catch { return ''; }
+  },
+
+  aiClassify(bookmarks) {
+    const rules = [
+      {
+        name: '技术开发',
+        domains: ['github.com','gitlab.com','bitbucket.org','stackoverflow.com','npmjs.com','pypi.org','docker.com','hub.docker.com','kubernetes.io','dev.to','csdn.net','juejin.cn','segmentfault.com','v2ex.com','gitee.com','sourceforge.net','codepen.io','jsfiddle.net','codesandbox.io','replit.com','leetcode.cn','leetcode.com','go.dev','pkg.go.dev','rust-lang.org','nodejs.org','python.org','ruby-lang.org','huggingface.co','arxiv.org','paperswithcode.com','modelscope.cn','gitcode.com','gitee.com','gitcode.net','openatom.org','apache.org','cncf.io'],
+        keywords: ['api','sdk','开源','框架','源码','编程','代码','开发','技术','dev','blog','文档','doc','教程','tutorial','reference','guide','spec','rfc','git','repo','repository','commit','pull request','docker','container','k8s','微服务','中间件','部署','cicd','jenkins','gitlab-ci','镜像','registry','仓库','依赖','构建','编译','打包']
+      },
+      {
+        name: 'AI 人工智能',
+        domains: ['openai.com','chatgpt.com','chat.openai.com','claude.ai','gemini.google.com','aistudio.google.com','makersuite.google.com','poe.com','perplexity.ai','you.com','bard.google.com','copilot.microsoft.com','deepseek.com','kimi.moonshot.cn','tongyi.aliyun.com','yi-api.01.ai','zhipuai.cn','minimax.io','doubao.com','baichuan-ai.com','ollama.com','clawhub.ai','cursor.com','cline.bot','windsurf.com','v0.dev','bolt.new','lovable.dev','replit.com/ai'],
+        keywords: ['ai','大模型','llm','gpt','chatgpt','claude','gemini','copilot','prompt','智能','机器学习','深度学习','neural','神经网络','transformer','embedding','token','rag','知识库','vector','向量','agent','智能体','assistant','助手','generative','生成式','aigc','stable diffusion','midjourney','dall-e','图片生成','文生','图生','ai编程','ai coding','cursor','codeium','通义','文心','智谱','kimi','豆包','混元','百川','minimax','deepseek','llama','mistral','qwen','人工智能','自然语言']
+      },
+      {
+        name: '企业平台',
+        domains: ['cosmoplat.com','cosmoplat.cn','haier.net','haier.com','haiergroup.com','antgroup.com','alibaba-inc.com','tencent.com','bytedance.com','meituan.com','didi.com','jd.com','pinduoduo.com','ctrip.com','qunar.com','huawei.com','xiaomi.com','oppo.com','vivo.com','zte.com.cn','lenovo.com','inspur.com','chinasofti.com','neusoft.com'],
+        keywords: ['cosmoplat','haier','卡奥斯','天星','天骄','天智','天信','智曜','工业互联网','工业数据','数据空间','可信数据','生态云','供需平台','连接器','运营管理后台','运营端','用户端','产业通','信息发布','审批','考勤','oa','erp','crm','hr','财务','报销','采购','合同','供应链','制造','mes','wms','qms','plm','数字孪生','iot','工业','智能制造','智慧工厂','企业','工作台','后台管理','管理平台','管理系统','运营平台','中台','业务','生产','质量','设备','能源','安防','仓储','物流']
+      },
+      {
+        name: '政府服务',
+        domains: ['gov.cn','zj.gov.cn','sh.gov.cn','bj.gov.cn','sd.gov.cn','gd.gov.cn','miit.gov.cn','moe.gov.cn','most.gov.cn','samr.gov.cn','customs.gov.cn','stats.gov.cn','chinatax.gov.cn','mohrss.gov.cn','12306.cn','gsxt.gov.cn','creditchina.gov.cn','ccgp.gov.cn','csrc.gov.cn','pbc.gov.cn','mofcom.gov.cn','nea.gov.cn'],
+        keywords: ['政府','政务','公共服务','办事','申报','审批','备案','注册','登记','公示','查询','信用','监管','税务','社保','公积金','工商','商标','专利','知识产权','政府采购','招标','投标','信息公开','政策','法规','标准','规范','行政许可','行政处罚','行政复议','信访','投诉','举报','热线']
+      },
+      {
+        name: '学习教育',
+        domains: ['coursera.org','udemy.com','edx.org','khanacademy.org','mooc.cn','xuetangx.com','icourse163.org','runoob.com','w3school.com.cn','w3schools.com','developer.mozilla.org','kaggle.com','acm.org','ieee.org','scholar.google.com','researchgate.net','duolingo.com','wikipedia.org','baike.baidu.com','edu.cn','cnki.net','wanfangdata.com.cn','cqvip.com','chaoxing.com','zhihuishu.com','xuexi.cn','xuexiangapp.com','bilibili.com/video'],
+        keywords: ['learn','course','class','lesson','教育','学习','培训','考试','exam','test','certification','认证','学位','本科','研究生','硕士','博士','论文','thesis','论文','期刊','journal','学术','academic','图书馆','library','真题','题库','考研','四六级','cet','gre','toefl','ielts','留学','study abroad','奖学金','scholarship','大学','学院','college','university','教师','teacher','学生','student','课件','教材','教学','教室','在线教育','mooc','公开课','讲座','研讨会','webinar','workshop','tutorial','course']
+      },
+      {
+        name: '数据研究',
+        domains: ['zenodo.org','figshare.com','dryad.org','data.gov','data.gov.cn','kaggle.com/datasets','datasetsearch.research.google.com','data.world','opendata','ckan','dataverse','mendeley.com','orcid.org','crossref.org','doi.org','nature.com','science.org','cell.com','pnas.org','thelancet.com','jamanetwork.com','pubmed.ncbi.nlm.nih.gov','clinicaltrials.gov','who.int','worldbank.org','imf.org','oecd.org','un.org','undp.org'],
+        keywords: ['数据','data','dataset','数据集','统计','statistics','分析','analytics','bi','报表','report','dashboard','仪表盘','可视化','visualization','图表','chart','指标','indicator','kpi','观测','监测','监控','日志','log','指标','度量','样本','sample','实验','experiment','a/b','ab test','问卷','survey','调研','research','研究','论文','paper','publication','发布','开源数据','公开数据','开放数据','大数据','big data','数据湖','data lake','数据仓库','data warehouse','etl','数据挖掘','data mining','machine learning','ml','预测','prediction','forecast','趋势','trend','洞察','insight','报告','report']
+      },
+      {
+        name: '设计创意',
+        domains: ['dribbble.com','behance.net','figma.com','canva.com','pinterest.com','zcool.com.cn','huaban.com','sketch.com','framer.com','invisionapp.com','adobe.com','colorhunt.co','coolors.co','unsplash.com','pexels.com','iconfont.cn','fontawesome.com','material.io','ant.design','element.eleme.cn','arco.design','semi.design','tdesign.tencent.com'],
+        keywords: ['design','ui','ux','设计','配色','icon','图标','素材','创意','creative','illustration','插画','矢量','svg','png','图片','背景','模板','template','原型','prototype','mockup','wireframe','sketch','figma','axure','蓝湖','lanhu','摹客','mockplus','mastergo','pixso','即时设计','code design','codesign','品牌','brand','logo','vi','视觉','排版','字体','font','typography','banner','海报','poster','h5','邀请函','名片','画册','易拉宝']
+      },
+      {
+        name: '社交媒体',
+        domains: ['twitter.com','x.com','facebook.com','instagram.com','weibo.com','reddit.com','douban.com','tieba.baidu.com','linkedin.com','zhihu.com','xiaohongshu.com','t.me','telegram.org','discord.com','slack.com','medium.com','quora.com','producthunt.com','news.ycombinator.com','mastodon.social','bsky.app','threads.net','snapchat.com','whatsapp.com','messenger.com','line.me','kakao.com','ok.ru','vk.com','weixin.qq.com','mp.weixin.qq.com'],
+        keywords: ['social','社区','论坛','bbs','群组','group','公众号','小程序','微信','wechat','微博','抖音','快手','小红书','b站','贴吧','豆瓣','知乎','即刻','脉脉','linkedin','telegram','discord','slack','频道','channel','动态','feed','timeline','朋友圈','moments']
+      },
+      {
+        name: '工具效率',
+        domains: ['translate.google.com','fanyi.baidu.com','deepl.com','docs.google.com','notion.so','yuque.com','feishu.cn','larkoffice.com','dingtalk.com','trello.com','asana.com','monday.com','airtable.com','excalidraw.com','draw.io','processon.com','mindmap','calendar.google.com','keep.google.com','todoist.com','ticktick.com','miro.com','confluence','jira','teams.microsoft.com','zoom.us','tencentmeeting.com','wps.cn','office.com','jiandaoyun.com','qinqing.net','shimo.im','石墨','mubu.com','xmind.net'],
+        keywords: ['tool','工具','效率','转换','生成','convert','generator','calculator','计算器','翻译','translate','笔记','note','todo','task','calendar','日程','会议','meeting','协作','collaboration','分享','share','同步','sync','剪贴板','clipboard','截图','screenshot','录屏','screen record','压缩','compress','格式','format','pdf','word','excel','ppt','思维导图','流程图','白板','whiteboard','文档','表格','表单','问卷','审批','流程','自动化','automation','rpa','低代码','low code','无代码','no code','零代码','简道云','明道云','轻流','氚云']
+      },
+      {
+        name: '购物消费',
+        domains: ['taobao.com','tmall.com','jd.com','amazon.com','amazon.cn','ebay.com','aliexpress.com','pinduoduo.com','yangkeduo.com','shopify.com','etsy.com','smzdm.com','walmart.com','target.com','bestbuy.com','dangdang.com','vip.com','meituan.com','ele.me','dianping.com','ctrip.com','qunar.com','fliggy.com','booking.com','airbnb.com','1688.com','alibaba.com','made-in-china.com','dhgate.com'],
+        keywords: ['shop','store','buy','price','deal','sale','优惠','折扣','购买','商城','店铺','购物','下单','订单','退款','售后','客服','物流','快递','配送','运费','包邮','秒杀','抢购','团购','拼团','促销','满减','优惠券','红包','积分','会员','vip','收藏','加入购物车','立即购买']
+      },
+      {
+        name: '新闻资讯',
+        domains: ['news.qq.com','news.163.com','news.sina.com.cn','sohu.com','ifeng.com','thepaper.cn','36kr.com','huxiu.com','sspai.com','ifanr.com','ithome.com','techcrunch.com','theverge.com','wired.com','bbc.com','cnn.com','reuters.com','nytimes.com','theguardian.com','ft.com','bloomberg.com','wsj.com','jiemian.com','cls.cn','tmtpost.com','geekpark.net','pingwest.com','chinaz.com','oschina.net','infoq.cn','jianshu.com','baogaoting.com','wallstreetcn.com'],
+        keywords: ['news','新闻','资讯','快讯','日报','weekly','report','报道','头条','热点','热搜','快报','早报','晚报','行业','产业','科技','互联网','it','数码','手机','汽车','房产','财经','体育','娱乐','八卦','社会','国际','军事','历史','文化','艺术','健康','养生','美食','旅游','摄影','宠物','星座','命理','天气','环保','能源','农业','法律']
+      },
+      {
+        name: '金融理财',
+        domains: ['paypal.com','stripe.com','alipay.com','finance.yahoo.com','investing.com','tradingview.com','coinmarketcap.com','binance.com','okx.com','xueqiu.com','eastmoney.com','stockstar.com','cninfo.com.cn','zhaopin.com','51job.com','liepin.com','bosszhipin.com','lagou.com','51job.com','zhipin.com','maimai.cn','chinahr.com','51job.com','58.com','ganji.com'],
+        keywords: ['finance','stock','trade','crypto','bitcoin','金融','理财','股票','基金','保险','银行','支付','pay','invest','投资','证券','期货','外汇','黄金','债券','信托','私募','股权','风投','vc','pe','ipo','上市','融资','贷款','信用卡','征信','利率','汇率','股息','分红','财报','年报','审计','税务筹划','个税','企业税']
+      },
+      {
+        name: '视频娱乐',
+        domains: ['youtube.com','bilibili.com','youku.com','iqiyi.com','netflix.com','twitch.tv','vimeo.com','douyin.com','tiktok.com','acfun.cn','huya.com','douyu.com','dailymotion.com','mg.tv','tv.sohu.com','le.com','1905.com','ifsp.tv','miguvideo.com'],
+        keywords: ['视频','直播','movie','film','anime','动漫','综艺','剧','电视剧','电影','纪录片','短片','vlog','up主','主播','弹幕','番剧','国创','日剧','韩剧','美剧','英剧','泰剧','国产剧','网剧','短剧','微电影','搞笑','鬼畜','舞蹈','音乐','游戏','赛事','体育','电竞','足球','篮球','nba','cba','英超','西甲']
+      },
+      {
+        name: '云端网盘',
+        domains: ['pan.baidu.com','aliyundrive.com','115.com','lanzou','dropbox.com','drive.google.com','onedrive.live.com','icloud.com','mega.nz','box.com','terabox.com','quark.cn','123684.com','123pan.com','jianguoyun.com','cowtransfer.com','wenshushu.cn'],
+        keywords: ['cloud','drive','storage','网盘','云盘','存储','备份','backup','sync','同步','上传','下载','分享','提取码','秒传','离线下载','bt','磁力','种子','资源','软件','破解']
+      },
+      {
+        name: '游戏',
+        domains: ['steampowered.com','steamcommunity.com','epicgames.com','itch.io','gog.com','ubisoft.com','ea.com','nintendo.com','playstation.com','xbox.com','blizzard.com','riotgames.com','taptap.io','gamersky.com','3dmgame.com','ali213.net','nga.cn','wegame.com','mihoyo.com','hoyolab.com','battlenet.com','origin.com','rockstargames.com'],
+        keywords: ['game','游戏','gaming','play','esport','电竞','手游','端游','页游','主机','switch','ps5','ps4','xbox','pc','steam','epic','origin','战网','暴雪','魔兽','炉石','守望','lol','英雄联盟','王者荣耀','原神','星铁','崩坏','吃鸡','pubg','csgo','dota','minecraft','我的世界','饥荒','星露谷','文明','老头环','法环','只狼','黑神话']
+      },
+      {
+        name: '音乐音频',
+        domains: ['music.163.com','y.qq.com','kugou.com','spotify.com','soundcloud.com','last.fm','xiami.com','tidal.com','pandora.com','bandcamp.com','mixcloud.com','applemusic.apple.com'],
+        keywords: ['music','音乐','audio','歌','曲','podcast','播客','fm','radio','广播','电台','听书','有声书','audiobook','音效','sound effect','配音','dubbing','翻唱','cover','remix','混音','编曲','作曲','作词','乐谱','简谱','钢琴','吉他','midi','dj','电音','古典','流行','摇滚','爵士','说唱','hiphop','民谣','国风','古风']
+      }
+    ];
+
+    function getHostname(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+    }
+
+    const classified = new Map();
+    const unmatched = [];
+
+    for (const bm of bookmarks) {
+      const host = getHostname(bm.url);
+      const title = (bm.title || '').toLowerCase();
+      const url = bm.url.toLowerCase();
+      let matched = false;
+
+      // Phase 1: domain match
+      for (const rule of rules) {
+        if (rule.domains.some(d => host === d || host.endsWith('.' + d))) {
+          if (!classified.has(rule.name)) classified.set(rule.name, []);
+          classified.get(rule.name).push(bm);
+          matched = true;
+          break;
+        }
+      }
+      if (matched) continue;
+
+      // Phase 2: keyword match
+      for (const rule of rules) {
+        if (rule.keywords.some(kw => title.includes(kw) || url.includes(kw))) {
+          if (!classified.has(rule.name)) classified.set(rule.name, []);
+          classified.get(rule.name).push(bm);
+          matched = true;
+          break;
+        }
+      }
+      if (matched) continue;
+
+      // Phase 3: domain name pattern match
+      const domainParts = host.split('.');
+      const mainDomain = domainParts.slice(-2).join('.');
+      const domainName = domainParts.length > 2 ? domainParts[domainParts.length - 2] : '';
+
+      const domainPatterns = [
+        { names: ['企业平台'], patterns: [/cosmoplat/, /haier/, /qwk/, /industrial/] },
+        { names: ['政府服务'], patterns: [/\.gov\.cn$/, /gov$/, /government/] },
+        { names: ['学习教育'], patterns: [/\.edu\.cn$/, /\.ac\.cn$/, /\.edu$/, /academy/, /university/, /college/] },
+        { names: ['技术开发'], patterns: [/git/, /code/, /dev/, /api/, /tech/, /lab/, /hack/] },
+        { names: ['AI 人工智能'], patterns: [/ai[^a-z]/, /llm/, /model/, /chat/, /bot/, /agent/, /mind/, /brain/] },
+        { names: ['数据研究'], patterns: [/data/, /dataset/, /analytics/, /stat/, /report/, /monitor/] },
+        { names: ['设计创意'], patterns: [/design/, /ui/, /ux/, /icon/, /color/, /creative/] }
+      ];
+
+      for (const dp of domainPatterns) {
+        if (dp.patterns.some(p => p.test(host) || p.test(mainDomain) || p.test(domainName))) {
+          if (!classified.has(dp.names[0])) classified.set(dp.names[0], []);
+          classified.get(dp.names[0]).push(bm);
+          matched = true;
+          break;
+        }
+      }
+
+      if (!matched) unmatched.push(bm);
+    }
+
+    const aiFolders = [];
+    const folderIdMap = {};
+    for (const [name, bms] of classified) {
+      const fid = 'ai_' + Math.random().toString(36).slice(2);
+      aiFolders.push({ id: fid, name, parentId: null, createdAt: Date.now() });
+      folderIdMap[name] = fid;
+    }
+
+    const resultBookmarks = [];
+    for (const [name, bms] of classified) {
+      for (const bm of bms) {
+        resultBookmarks.push({ ...bm, folderId: folderIdMap[name] || null });
+      }
+    }
+
+    let otherId = null;
+    if (unmatched.length > 0) {
+      otherId = 'ai_' + Math.random().toString(36).slice(2);
+      aiFolders.push({ id: otherId, name: '其他', parentId: null, createdAt: Date.now() });
+    }
+    for (const bm of unmatched) {
+      resultBookmarks.push({ ...bm, folderId: otherId });
+    }
+
+    return { bookmarks: resultBookmarks, folders: aiFolders };
+  }
+};
+
+// ============ ExportService ============
+const ExportService = {
+  generateHTML(bookmarks, folders) {
+    const folderMap = {};
+    folders.forEach(f => { folderMap[f.id] = f; });
+
+    function buildChildren(parentId) {
+      let html = '';
+      const children = folders.filter(f => f.parentId === parentId);
+      children.forEach(f => {
+        html += `<DT><H3 ADD_DATE="${Math.floor(f.createdAt / 1000)}" LAST_MODIFIED="${Math.floor(Date.now() / 1000)}">${this._escape(f.name)}</H3>\n`;
+        html += '<DL><p>\n';
+        html += buildChildren.call(this, f.id);
+        const fBms = bookmarks.filter(b => b.folderId === (parentId === null ? null : f.id));
+        // Fix: map parentId null to root for bookmarks at root
+        if (parentId === null) {
+          const rootBms = bookmarks.filter(b => b.folderId === f.id);
+          rootBms.forEach(b => { html += this._bookmarkEntry(b); });
+        }
+        html += '</DL><p>\n';
+      });
+      // Only add root-level bookmarks when parentId is null
+      if (parentId === null) {
+        const rootBms = bookmarks.filter(b => !b.folderId);
+        rootBms.forEach(b => { html += this._bookmarkEntry(b); });
+      }
+      return html;
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    let output = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Bookmarks</TITLE>
+<H1>Bookmarks</H1>
+<DL><p>
+`;
+    output += buildChildren.call(this, null);
+    output += '</DL><p>\n';
+    return output;
+  },
+
+  _bookmarkEntry(bm) {
+    const tags = bm.tags && bm.tags.length ? ` TAGS="${bm.tags.join(',')}"` : '';
+    const icon = bm.favicon ? ` ICON="${bm.favicon}"` : '';
+    return `<DT><A HREF="${this._escape(bm.url)}" ADD_DATE="${Math.floor(bm.createdAt / 1000)}"${icon}${tags}>${this._escape(bm.title)}</A>\n`;
+  },
+
+  _escape(str) { return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
+
+  download(html, filename) {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename || 'bookmarks.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+};
+
+// ============ LinkChecker ============
+const LinkChecker = {
+  _running: false,
+  _aborted: false,
+
+  abort() { this._aborted = true; },
+
+  _isLocalUrl(url) {
+    try {
+      const u = new URL(url);
+      const h = u.hostname;
+      if (!u.protocol.startsWith('http')) return true;
+      if (h === 'localhost' || h === '127.0.0.1' || h === '::1') return true;
+      if (/^10\./.test(h)) return true;
+      if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+      if (/^192\.168\./.test(h)) return true;
+      if (/^169\.254\./.test(h)) return true;
+      if (h.endsWith('.local')) return true;
+      return false;
+    } catch { return true; }
+  },
+
+  async checkAll(bookmarks, onProgress, onComplete) {
+    this._running = true;
+    this._aborted = false;
+    const toCheck = bookmarks.filter(b => !this._isLocalUrl(b.url));
+    const localSkipped = bookmarks.length - toCheck.length;
+    if (localSkipped > 0) {
+      bookmarks.filter(b => this._isLocalUrl(b.url)).forEach(b => {
+        Store.updateBookmark(b.id, { isAlive: true, lastChecked: Date.now() });
+      });
+    }
+    const total = toCheck.length;
+    let checked = 0;
+    const results = [];
+    const batchSize = 30;
+
+    for (let i = 0; i < total; i += batchSize) {
+      if (this._aborted) break;
+      const batch = toCheck.slice(i, i + batchSize);
+      const batchResults = await Promise.all(batch.map(bm => this._checkSingle(bm)));
+      results.push(...batchResults);
+      checked += batch.length;
+      onProgress && onProgress(checked + localSkipped, bookmarks.length);
+    }
+
+    this._running = false;
+    onComplete && onComplete(results.filter(r => r !== null));
+  },
+
+  async _checkSingle(bm) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6000);
+      const resp = await fetch(bm.url, {
+        method: 'HEAD',
+        mode: 'no-cors',
+        signal: controller.signal,
+        cache: 'no-cache'
+      });
+      clearTimeout(timeout);
+      return { id: bm.id, isAlive: true, statusCode: 0 };
+    } catch {
+      return { id: bm.id, isAlive: false, statusCode: 0 };
+    }
+  }
+};
+
+// ============ App ============
+const App = {
+  state: {
+    currentFolder: null,
+    activeTag: null,
+    searchQuery: '',
+    bookmarks: [],
+    folders: [],
+    selectMode: false,
+    selectedIds: new Set(),
+    folderSelectMode: false,
+    selectedFolderIds: new Set(),
+    groupingMode: 'original'
+  },
+
+  init() {
+    Theme.init();
+    const session = Auth.getSession();
+    if (!session) { this._showAuth(); return; }
+    this._startApp(session);
+  },
+
+  _startApp(session) {
+    Store.init(session.userId);
+    document.getElementById('authPage').style.display = 'none';
+    document.getElementById('appMain').style.display = 'flex';
+    document.getElementById('userMenu').style.display = 'flex';
+    document.getElementById('userName').textContent = session.username;
+    this.state.groupingMode = Store.getGroupingMode();
+    if (this.state.groupingMode === 'original' && Store.hasOriginalBackup()) {
+      Store.restoreOriginal();
+    }
+    this.state.bookmarks = Store.getBookmarks();
+    this.state.folders = Store.getFolders();
+    this.render();
+    this._bindGlobalKeys();
+    this._initCardPreview();
+  },
+
+  _showAuth() {
+    document.getElementById('authPage').style.display = 'flex';
+    document.getElementById('appMain').style.display = 'none';
+  },
+
+  onLogin(user) {
+    Store.init(user.id);
+    document.getElementById('authPage').style.display = 'none';
+    document.getElementById('appMain').style.display = 'flex';
+    document.getElementById('userMenu').style.display = 'flex';
+    document.getElementById('userName').textContent = user.username;
+    this.state.bookmarks = Store.getBookmarks();
+    this.state.folders = Store.getFolders();
+    this.state.groupingMode = Store.getGroupingMode();
+    this.render();
+    this._bindGlobalKeys();
+  },
+
+  _bindGlobalKeys() {
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const preview = document.getElementById('cardPreview');
+        if (preview.classList.contains('open')) {
+          this.closeCardPreview();
+        } else {
+          this.closeModal();
+        }
+      }
+    });
+  },
+
+  refreshData() {
+    this.state.bookmarks = Store.getBookmarks();
+    this.state.folders = Store.getFolders();
+  },
+
+  toggleGrouping(mode) {
+    if (this.state.groupingMode === mode) return;
+    if (mode === 'ai') {
+      Store.backupOriginal();
+      const bookmarks = Store.getBookmarks();
+      const result = ImportService.aiClassify(bookmarks);
+      Store._saveBookmarks(result.bookmarks);
+      Store._saveFolders(result.folders);
+      this.state.groupingMode = 'ai';
+      this.refreshData();
+      const rootFolders = this.state.folders.filter(f => !f.parentId);
+      this.notify(`AI 分组 · ${rootFolders.length} 个分类 · ${this.state.bookmarks.length} 条书签`);
+    } else {
+      Store.restoreOriginal();
+      this.state.groupingMode = 'original';
+      this.refreshData();
+      const rootFolders = this.state.folders.filter(f => !f.parentId);
+      this.notify(`原始分组 · ${rootFolders.length} 个文件夹 · ${this.state.bookmarks.length} 条书签`);
+    }
+    this.state.currentFolder = null;
+    this.render();
+    this._syncGroupingToggle();
+  },
+
+  _syncGroupingToggle() {
+    const toggle = document.getElementById('groupingToggle');
+    if (!toggle) return;
+    const isAI = this.state.groupingMode === 'ai';
+    toggle.querySelectorAll('button').forEach(btn => {
+      const mode = btn.getAttribute('data-mode');
+      btn.classList.toggle('active', mode === this.state.groupingMode);
+    });
+    const title = document.getElementById('sidebarTitle');
+    if (title) title.textContent = isAI ? 'AI 分组' : '文件夹';
+    const actions = document.getElementById('sidebarActions');
+    const newFolderBtn = document.getElementById('btnNewFolder');
+    if (newFolderBtn) newFolderBtn.style.display = isAI ? 'none' : '';
+    if (actions) actions.style.display = 'flex';
+    if (this.state.folderSelectMode) {
+      this.state.folderSelectMode = false;
+      this.state.selectedFolderIds.clear();
+    }
+    this._updateFolderBulkBar();
+  },
+
+  SUGGESTED_DELETION_ID: '__suggested_deletion__',
+
+  getFilteredBookmarks() {
+    let list = this.state.bookmarks;
+    if (this.state.currentFolder === this.SUGGESTED_DELETION_ID) {
+      list = list.filter(b => b.isAlive === false);
+    } else if (this.state.currentFolder) {
+      const folderIds = this._getAllSubfolderIds(this.state.currentFolder);
+      list = list.filter(b => b.folderId === this.state.currentFolder || folderIds.includes(b.folderId));
+    }
+    if (this.state.activeTag) {
+      list = list.filter(b => b.tags && b.tags.includes(this.state.activeTag));
+    }
+    if (this.state.searchQuery) {
+      const q = this.state.searchQuery.toLowerCase();
+      list = list.filter(b =>
+        b.title.toLowerCase().includes(q) ||
+        b.url.toLowerCase().includes(q) ||
+        (b.description && b.description.toLowerCase().includes(q)) ||
+        (b.tags && b.tags.some(t => t.toLowerCase().includes(q)))
+      );
+    }
+    return list;
+  },
+
+  _getAllSubfolderIds(parentId) {
+    const ids = [];
+    const children = this.state.folders.filter(f => f.parentId === parentId);
+    children.forEach(f => {
+      ids.push(f.id);
+      ids.push(...this._getAllSubfolderIds(f.id));
+    });
+    return ids;
+  },
+
+  getFolderBreadcrumb(folderId) {
+    const parts = [{ id: null, name: '全部' }];
+    let current = folderId;
+    while (current) {
+      const f = this.state.folders.find(f => f.id === current);
+      if (!f) break;
+      parts.push({ id: f.id, name: f.name });
+      current = f.parentId;
+    }
+    return parts;
+  },
+
+  _getFolderPath(folderId) {
+    const parts = [];
+    let current = folderId;
+    while (current) {
+      const f = this.state.folders.find(f => f.id === current);
+      if (!f) break;
+      parts.unshift(f.name);
+      current = f.parentId;
+    }
+    return parts.length > 0 ? parts.join(' / ') : '根目录';
+  },
+
+  getRecommendations() {
+    return [...this.state.bookmarks]
+      .filter(b => b.clickCount > 0)
+      .sort((a, b) => b.clickCount - a.clickCount)
+      .slice(0, 12);
+  },
+
+  getAllTags() {
+    const tagMap = {};
+    this.state.bookmarks.forEach(b => {
+      if (!b.tags) return;
+      b.tags.forEach(t => {
+        tagMap[t] = (tagMap[t] || 0) + 1;
+      });
+    });
+    return Object.entries(tagMap).sort((a, b) => b[1] - a[1]);
+  },
+
+  // ====== Render ======
+  render() {
+    this.renderFolderTree();
+    this.renderTagCloud();
+    this.renderBookmarks();
+    this.renderRecommendations();
+  },
+
+  renderFolderTree() {
+    const container = document.getElementById('folderTree');
+    const isFolderSelect = this.state.folderSelectMode;
+    const buildTree = (parentId, depth) => {
+      let html = '';
+      const children = this.state.folders.filter(f => f.parentId === parentId);
+      children.forEach(f => {
+        const subIds = this._getAllSubfolderIds(f.id);
+        const count = this.state.bookmarks.filter(b =>
+          b.folderId === f.id || subIds.includes(b.folderId)
+        ).length;
+        const hasChildren = this.state.folders.some(sf => sf.parentId === f.id);
+        const isActive = this.state.currentFolder === f.id;
+        const isFolderSel = this.state.selectedFolderIds.has(f.id);
+        const clickAction = isFolderSelect
+          ? `App.toggleSelectFolder('${f.id}', event)`
+          : `App.selectFolder('${f.id}')`;
+
+        html += `<div class="tree-item${isActive ? ' active' : ''}${isFolderSel ? ' folder-selected' : ''}" data-folder-id="${f.id}" draggable="true" ondragstart="App.onFolderDragStart(event,'${f.id}')" ondragend="App.onFolderDragEnd(event)" ondragover="App.onFolderDragOver(event,'${f.id}')" ondragleave="App.onFolderDragLeave(event)" ondrop="App.onFolderDrop(event,'${f.id}')" onclick="${clickAction}" oncontextmenu="App.showFolderContextMenu(event,'${f.id}')" style="padding-left:${10 + depth * 16}px">`;
+        if (isFolderSelect) {
+          html += `<span class="tree-folder-check${isFolderSel ? ' checked' : ''}" onclick="App.toggleSelectFolder('${f.id}', event)"></span>`;
+        }
+        if (hasChildren) {
+          html += `<span class="tree-toggle expanded" onclick="event.stopPropagation();App.toggleTreeFolder(this,'${f.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>`;
+        } else {
+          html += `<span style="width:16px"></span>`;
+        }
+        html += `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>`;
+        html += `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this._esc(f.name)}</span>`;
+        html += `<span class="count">${count}</span>`;
+        html += `</div>`;
+        if (hasChildren) {
+          html += `<div class="tree-children" id="treeChildren_${f.id}">`;
+          html += buildTree(f.id, depth + 1);
+          html += `</div>`;
+        }
+      });
+      return html;
+    };
+
+    const rootCount = this.state.bookmarks.filter(b => !b.folderId).length;
+    const totalCount = this.state.bookmarks.length;
+    const deadCount = this.state.bookmarks.filter(b => b.isAlive === false).length;
+
+    let html = `<div class="tree-item${this.state.currentFolder === null ? ' active' : ''}" data-folder-id="" onclick="${isFolderSelect ? '' : 'App.selectFolder(null)'}" style="padding-left:10px">`;
+    html += `<span style="width:16px"></span>`;
+    html += `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>`;
+    html += `<span style="flex:1">全部书签</span>`;
+    html += `<span class="count">${totalCount}</span>`;
+    html += `</div>`;
+
+    if (deadCount > 0) {
+      html += `<div class="tree-item${this.state.currentFolder === this.SUGGESTED_DELETION_ID ? ' active' : ''}" data-folder-id="${this.SUGGESTED_DELETION_ID}" onclick="App.selectFolder('${this.SUGGESTED_DELETION_ID}')" style="padding-left:10px;color:var(--danger)">`;
+      html += `<span style="width:16px"></span>`;
+      html += `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>`;
+      html += `<span style="flex:1">建议删除</span>`;
+      html += `<span class="count">${deadCount}</span>`;
+      html += `</div>`;
+    }
+
+    html += buildTree(null, 1);
+    container.innerHTML = html;
+    container.className = 'sidebar-tree' + (isFolderSelect ? ' folder-select-mode' : '');
+    this._updateFolderBulkBar();
+  },
+
+  toggleTreeFolder(el, folderId) {
+    el.classList.toggle('expanded');
+    const children = document.getElementById('treeChildren_' + folderId);
+    if (children) children.style.display = children.style.display === 'none' ? '' : 'none';
+  },
+
+  selectFolder(folderId) {
+    this.state.currentFolder = folderId;
+    this.state.activeTag = null;
+    this.state.selectedIds.clear();
+    this.state.selectMode = false;
+    this.render();
+  },
+
+  renderTagCloud() {
+    const tags = this.getAllTags();
+    const container = document.getElementById('tagCloud');
+    if (tags.length === 0) { container.innerHTML = ''; return; }
+    container.innerHTML = tags.map(([name, count]) => {
+      const isActive = this.state.activeTag === name;
+      return `<span class="tag${isActive ? ' active' : ''}" style="${isActive ? 'background:var(--primary);color:#fff' : ''}" onclick="App.filterByTag('${this._escAttr(name)}')">${this._esc(name)} (${count})</span>`;
+    }).join('');
+    if (this.state.activeTag) {
+      container.innerHTML += `<span class="tag" style="background:var(--bg);color:var(--text-secondary)" onclick="App.clearFilters()">清除筛选</span>`;
+    }
+  },
+
+  filterByTag(tag) {
+    this.state.activeTag = tag;
+    this.render();
+  },
+
+  clearFilters() {
+    this.state.activeTag = null;
+    this.state.searchQuery = '';
+    document.getElementById('searchInput').value = '';
+    this.render();
+  },
+
+  // ====== Multi-select ======
+  toggleSelectMode() {
+    this.state.selectMode = !this.state.selectMode;
+    if (!this.state.selectMode) this.state.selectedIds.clear();
+    this.renderBookmarks();
+  },
+
+  toggleSelectBookmark(id, e) {
+    e.stopPropagation();
+    if (this.state.selectedIds.has(id)) {
+      this.state.selectedIds.delete(id);
+    } else {
+      this.state.selectedIds.add(id);
+    }
+    this._updateBulkBar();
+    this._updateCardSelectUI(id);
+  },
+
+  selectAll() {
+    const list = this.getFilteredBookmarks();
+    list.forEach(b => this.state.selectedIds.add(b.id));
+    this.renderBookmarks();
+  },
+
+  deselectAll() {
+    this.state.selectedIds.clear();
+    this.state.selectMode = false;
+    this.render();
+  },
+
+  bulkDelete() {
+    const count = this.state.selectedIds.size;
+    if (count === 0) return;
+    this._showModal({
+      title: '批量删除',
+      body: `<p style="font-size:14px">确定要删除选中的 <strong>${count}</strong> 条书签吗？此操作不可恢复。</p>`,
+      confirmText: '删除',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        Store.deleteBookmarks([...this.state.selectedIds]);
+        this.state.selectedIds.clear();
+        this.state.selectMode = false;
+        this.refreshData();
+        this.render();
+        this.notify(`已删除 ${count} 条书签`, 'success');
+        return true;
+      }
+    });
+  },
+
+  _updateBulkBar() {
+    const bar = document.getElementById('bulkBar');
+    const count = document.getElementById('bulkCount');
+    if (this.state.selectedIds.size > 0) {
+      bar.style.display = 'flex';
+      count.textContent = `已选 ${this.state.selectedIds.size} 项`;
+    } else {
+      bar.style.display = 'none';
+    }
+  },
+
+  _updateCardSelectUI(id) {
+    const card = document.querySelector(`.card[data-id="${id}"]`);
+    if (!card) return;
+    const check = card.querySelector('.card-check');
+    if (this.state.selectedIds.has(id)) {
+      card.classList.add('selected');
+      if (check) check.classList.add('checked');
+    } else {
+      card.classList.remove('selected');
+      if (check) check.classList.remove('checked');
+    }
+  },
+
+  // ====== Folder Multi-select ======
+  toggleFolderSelectMode() {
+    this.state.folderSelectMode = !this.state.folderSelectMode;
+    if (!this.state.folderSelectMode) this.state.selectedFolderIds.clear();
+    this.renderFolderTree();
+  },
+
+  toggleSelectFolder(id, e) {
+    e.stopPropagation();
+    if (this.state.selectedFolderIds.has(id)) {
+      this.state.selectedFolderIds.delete(id);
+    } else {
+      this.state.selectedFolderIds.add(id);
+    }
+    this.renderFolderTree();
+  },
+
+  selectAllFolders() {
+    this.state.folders.forEach(f => this.state.selectedFolderIds.add(f.id));
+    this.renderFolderTree();
+  },
+
+  deselectAllFolders() {
+    this.state.selectedFolderIds.clear();
+    this.renderFolderTree();
+  },
+
+  _updateFolderBulkBar() {
+    const size = this.state.selectedFolderIds.size;
+    const bar = document.getElementById('folderBulkBar');
+    const btn = document.getElementById('btnFolderMulti');
+    if (!bar || !btn) return;
+    if (this.state.folderSelectMode && size > 0) {
+      bar.style.display = 'flex';
+    } else if (this.state.folderSelectMode) {
+      bar.style.display = 'flex';
+    } else {
+      bar.style.display = 'none';
+    }
+    bar.querySelector('.count').textContent = size > 0 ? `已选 ${size} 个文件夹` : '未选择文件夹';
+    btn.textContent = this.state.folderSelectMode ? '退出' : '多选';
+  },
+
+  toggleSelectFolder(id, e) {
+    e.stopPropagation();
+    if (this.state.selectedFolderIds.has(id)) {
+      this.state.selectedFolderIds.delete(id);
+    } else {
+      this.state.selectedFolderIds.add(id);
+    }
+    this._updateFolderBulkBar();
+    const item = document.querySelector(`.tree-item[data-folder-id="${id}"]`);
+    if (item) {
+      item.classList.toggle('folder-selected', this.state.selectedFolderIds.has(id));
+    }
+  },
+
+  selectAllFolders() {
+    this.state.folders.forEach(f => this.state.selectedFolderIds.add(f.id));
+    this.renderFolderTree();
+  },
+
+  deselectAllFolders() {
+    this.state.selectedFolderIds.clear();
+    this.renderFolderTree();
+  },
+
+  bulkClearFolders() {
+    const count = this.state.selectedFolderIds.size;
+    if (count === 0) return;
+    let totalBookmarks = 0;
+    for (const fid of this.state.selectedFolderIds) {
+      const subIds = this._getAllSubfolderIds(fid);
+      totalBookmarks += this.state.bookmarks.filter(b =>
+        b.folderId === fid || subIds.includes(b.folderId)
+      ).length;
+    }
+    this._showModal({
+      title: '批量清空文件夹',
+      body: `<p style="font-size:14px">确定要清空选中的 <strong>${count}</strong> 个文件夹（共 <strong>${totalBookmarks}</strong> 条书签）吗？此操作不可恢复。</p>`,
+      confirmText: '全部清空',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        const allIds = [];
+        for (const fid of this.state.selectedFolderIds) {
+          const subIds = this._getAllSubfolderIds(fid);
+          const fIds = [fid, ...subIds];
+          this.state.bookmarks.filter(b => fIds.includes(b.folderId)).forEach(b => allIds.push(b.id));
+        }
+        Store.deleteBookmarks(allIds);
+        this._finishBulkOp();
+        return true;
+      }
+    });
+  },
+
+  bulkDeleteFolders() {
+    const count = this.state.selectedFolderIds.size;
+    if (count === 0) return;
+    let totalBookmarks = 0;
+    let totalFolders = 0;
+    const allFolderIds = [];
+    for (const fid of this.state.selectedFolderIds) {
+      const subIds = this._getAllSubfolderIds(fid);
+      allFolderIds.push(fid, ...subIds);
+    }
+    const uniqueFolderIds = [...new Set(allFolderIds)];
+    totalFolders = uniqueFolderIds.length;
+    for (const fid of uniqueFolderIds) {
+      totalBookmarks += this.state.bookmarks.filter(b => b.folderId === fid).length;
+    }
+    this._showModal({
+      title: '批量删除文件夹',
+      body: `<p style="font-size:14px">确定要删除选中的 <strong>${count}</strong> 个文件夹（含子文件夹共 <strong>${totalFolders}</strong> 个）及其中的 <strong>${totalBookmarks}</strong> 条书签吗？此操作不可恢复。</p>`,
+      confirmText: '全部删除',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        const bookmarkIds = [];
+        for (const fid of uniqueFolderIds) {
+          this.state.bookmarks.filter(b => b.folderId === fid).forEach(b => bookmarkIds.push(b.id));
+        }
+        Store.deleteBookmarks(bookmarkIds);
+        uniqueFolderIds.forEach(fid => Store.deleteFolder(fid));
+        if (this.state.currentFolder && uniqueFolderIds.includes(this.state.currentFolder)) {
+          this.state.currentFolder = null;
+        }
+        this._finishBulkOp();
+        return true;
+      }
+    });
+  },
+
+  _finishBulkOp() {
+    this.state.selectedFolderIds.clear();
+    this.state.folderSelectMode = false;
+    this.refreshData();
+    if (this.state.groupingMode === 'original') Store._updateOrigBackup();
+    this.render();
+  },
+
+  _updateFolderBulkBar() {
+    const size = this.state.selectedFolderIds.size;
+    const bar = document.getElementById('folderBulkBar');
+    if (size > 0) {
+      bar.style.display = 'flex';
+      bar.querySelector('.count').textContent = `已选 ${size} 个文件夹`;
+    } else {
+      bar.style.display = 'none';
+    }
+  },
+
+  bulkDeleteFolders() {
+    const count = this.state.selectedFolderIds.size;
+    if (count === 0) return;
+    let totalBookmarks = 0;
+    let totalFolders = 0;
+    const allFolderIds = [];
+    for (const fid of this.state.selectedFolderIds) {
+      const subIds = this._getAllSubfolderIds(fid);
+      allFolderIds.push(fid, ...subIds);
+    }
+    const uniqueFolderIds = [...new Set(allFolderIds)];
+    totalFolders = uniqueFolderIds.length;
+    for (const fid of uniqueFolderIds) {
+      totalBookmarks += this.state.bookmarks.filter(b => b.folderId === fid).length;
+    }
+    this._showModal({
+      title: '批量删除文件夹',
+      body: `<p style="font-size:14px">确定要删除选中的 <strong>${count}</strong> 个文件夹（含子文件夹共 <strong>${totalFolders}</strong> 个）及其中的 <strong>${totalBookmarks}</strong> 条书签吗？此操作不可恢复。</p>`,
+      confirmText: '全部删除',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        const bookmarkIds = [];
+        for (const fid of uniqueFolderIds) {
+          this.state.bookmarks.filter(b => b.folderId === fid).forEach(b => bookmarkIds.push(b.id));
+        }
+        Store.deleteBookmarks(bookmarkIds);
+        uniqueFolderIds.forEach(fid => Store.deleteFolder(fid));
+        if (this.state.currentFolder && uniqueFolderIds.includes(this.state.currentFolder)) {
+          this.state.currentFolder = null;
+        }
+        this.state.selectedFolderIds.clear();
+        this.state.folderSelectMode = false;
+        this.refreshData();
+        this.render();
+        this.notify(`已删除 ${totalFolders} 个文件夹及 ${totalBookmarks} 条书签`, 'success');
+        return true;
+      }
+    });
+  },
+
+  // ====== Folder Context Menu ======
+  showFolderContextMenu(e, folderId) {
+    e.preventDefault();
+    e.stopPropagation();
+    const folder = folderId ? this.state.folders.find(f => f.id === folderId) : null;
+    if (!folder) return;
+    const menu = document.getElementById('contextMenu');
+    const subIds = this._getAllSubfolderIds(folder.id);
+    const count = this.state.bookmarks.filter(b =>
+      b.folderId === folder.id || subIds.includes(b.folderId)
+    ).length;
+    menu.innerHTML = `
+      <div class="context-menu-item" onclick="App.showEditFolderModal('${folder.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        重命名文件夹
+      </div>
+      <div class="context-menu-item" onclick="App.showAddFolderModal('${folder.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        新建子文件夹
+      </div>
+      <div class="context-menu-divider"></div>
+      <div class="context-menu-item danger" onclick="App.clearFolder('${folder.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+        清空文件夹 (${count} 条)
+      </div>
+      <div class="context-menu-item danger" onclick="App.deleteFolderWithBookmarks('${folder.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        删除文件夹及内容
+      </div>
+    `;
+    menu.style.display = 'block';
+    menu.style.left = Math.min(e.clientX, window.innerWidth - 160) + 'px';
+    menu.style.top = Math.min(e.clientY, window.innerHeight - 180) + 'px';
+    this._contextMenuFolderId = folderId;
+    setTimeout(() => document.addEventListener('click', this._hideContextMenu), 0);
+  },
+
+  _hideContextMenu() {
+    document.getElementById('contextMenu').style.display = 'none';
+    document.removeEventListener('click', App._hideContextMenu);
+  },
+
+  // ====== Folder Drag & Drop ======
+  onFolderDragStart(e, folderId) {
+    if (this.state.folderSelectMode) { e.preventDefault(); return; }
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', folderId);
+    e.currentTarget.classList.add('dragging');
+    this._dragFolderId = folderId;
+  },
+
+  onFolderDragEnd(e) {
+    e.currentTarget.classList.remove('dragging');
+    document.querySelectorAll('.drag-over, .drag-over-top, .drag-over-bottom').forEach(el => {
+      el.classList.remove('drag-over', 'drag-over-top', 'drag-over-bottom');
+    });
+    this._dragFolderId = null;
+  },
+
+  onFolderDragOver(e, targetId) {
+    e.preventDefault();
+    if (!this._dragFolderId || this._dragFolderId === targetId) return;
+    if (this._isDescendantFolder(targetId, this._dragFolderId)) return;
+    e.dataTransfer.dropEffect = 'move';
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const h = rect.height;
+    el.classList.remove('drag-over', 'drag-over-top', 'drag-over-bottom');
+    if (y < h * 0.25) {
+      el.classList.add('drag-over-top');
+      this._dropMode = 'before';
+    } else if (y > h * 0.75) {
+      el.classList.add('drag-over-bottom');
+      this._dropMode = 'after';
+    } else {
+      el.classList.add('drag-over');
+      this._dropMode = 'inside';
+    }
+  },
+
+  onFolderDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over', 'drag-over-top', 'drag-over-bottom');
+  },
+
+  onFolderDrop(e, targetId) {
+    e.preventDefault();
+    const sourceId = e.dataTransfer.getData('text/plain');
+    if (!sourceId || sourceId === targetId) return;
+    if (this._isDescendantFolder(targetId, sourceId)) return;
+    const mode = this._dropMode || 'inside';
+    e.currentTarget.classList.remove('drag-over', 'drag-over-top', 'drag-over-bottom');
+
+    if (mode === 'inside') {
+      Store.updateFolder(sourceId, { parentId: targetId });
+    } else {
+      const target = this.state.folders.find(f => f.id === targetId);
+      const newParentId = target ? target.parentId : null;
+      const siblings = this.state.folders.filter(f => f.parentId === newParentId && f.id !== sourceId);
+      Store.updateFolder(sourceId, { parentId: newParentId });
+      if (mode === 'before') {
+        // Move before target: reorder handled by creation time (simplified)
+      }
+    }
+
+    this.refreshData();
+    this.render();
+    this._dragFolderId = null;
+  },
+
+  _isDescendantFolder(folderId, ancestorId) {
+    let current = folderId;
+    while (current) {
+      const f = this.state.folders.find(f => f.id === current);
+      if (!f) break;
+      if (f.parentId === ancestorId) return true;
+      current = f.parentId;
+    }
+    return false;
+  },
+
+  clearFolder(folderId) {
+    const subIds = this._getAllSubfolderIds(folderId);
+    const folderIds = [folderId, ...subIds];
+    const toDelete = this.state.bookmarks.filter(b => folderIds.includes(b.folderId));
+    if (toDelete.length === 0) { this.notify('文件夹内没有书签', 'info'); return; }
+    const folder = this.state.folders.find(f => f.id === folderId);
+    this._showModal({
+      title: '清空文件夹',
+      body: `<p style="font-size:14px">确定要清空文件夹「<strong>${this._esc(folder ? folder.name : '')}</strong>」中的 <strong>${toDelete.length}</strong> 条书签吗？此操作不可恢复。</p>`,
+      confirmText: '清空',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        Store.deleteBookmarks(toDelete.map(b => b.id));
+        if (this.state.groupingMode === 'original') Store._updateOrigBackup();
+        this.refreshData();
+        this.render();
+        this.notify(`已清空 ${toDelete.length} 条书签`, 'success');
+        return true;
+      }
+    });
+    this._hideContextMenu();
+  },
+
+  deleteFolderWithBookmarks(folderId) {
+    const subIds = this._getAllSubfolderIds(folderId);
+    const folderIds = [folderId, ...subIds];
+    const toDelete = this.state.bookmarks.filter(b => folderIds.includes(b.folderId));
+    const folder = this.state.folders.find(f => f.id === folderId);
+    this._showModal({
+      title: '删除文件夹',
+      body: `<p style="font-size:14px">确定要删除文件夹「<strong>${this._esc(folder ? folder.name : '')}</strong>」及其中的 <strong>${toDelete.length}</strong> 条书签吗？此操作不可恢复。</p>`,
+      confirmText: '全部删除',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        Store.deleteBookmarks(toDelete.map(b => b.id));
+        folderIds.forEach(id => Store.deleteFolder(id));
+        if (this.state.currentFolder && folderIds.includes(this.state.currentFolder)) {
+          this.state.currentFolder = null;
+        }
+        if (this.state.groupingMode === 'original') Store._updateOrigBackup();
+        this.refreshData();
+        this.render();
+        this.notify('文件夹已删除', 'success');
+        return true;
+      }
+    });
+    this._hideContextMenu();
+  },
+
+  showEditFolderModal(id) {
+    const folder = this.state.folders.find(f => f.id === id);
+    if (!folder) return;
+    this._hideContextMenu();
+    this._showModal({
+      title: '重命名文件夹',
+      body: `<div class="form-group"><label>文件夹名称</label><input type="text" id="folderRename" value="${this._escAttr(folder.name)}"></div>`,
+      onConfirm: () => {
+        const name = document.getElementById('folderRename').value.trim();
+        if (!name) { this.notify('请输入名称', 'error'); return false; }
+        Store.updateFolder(id, { name });
+        this.refreshData();
+        this.render();
+        this.notify('已重命名', 'success');
+        return true;
+      }
+    });
+  },
+
+  renderRecommendations() {
+    if (this.state.currentFolder === this.SUGGESTED_DELETION_ID) {
+      document.getElementById('recommendSection').innerHTML = '';
+      return;
+    }
+    const recs = this.getRecommendations();
+    const container = document.getElementById('recommendSection');
+    if (recs.length === 0) { container.innerHTML = ''; return; }
+    container.innerHTML = `
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        常用推荐
+      </div>
+      <div class="recommend-grid">${recs.map(b => this._renderCard(b)).join('')}</div>
+    `;
+  },
+
+  renderBookmarks() {
+    const list = this.getFilteredBookmarks();
+    const grid = document.getElementById('bookmarkGrid');
+    const empty = document.getElementById('emptyState');
+    const sectionTitle = document.getElementById('bookmarkSectionTitle');
+    const tagCloud = document.getElementById('tagCloud');
+
+    const selectToggleHtml = list.length > 0
+      ? `<button class="btn btn-sm" style="margin-left:auto;font-size:11px" onclick="event.stopPropagation();App.toggleSelectMode()">${this.state.selectMode ? '退出选择' : '多选'}</button>`
+      : '';
+
+    if (this.state.currentFolder === this.SUGGESTED_DELETION_ID) {
+      sectionTitle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>建议删除 <span id="bookmarkCount" style="font-size:12px;color:var(--text-secondary);font-weight:400;margin-left:4px"></span>${selectToggleHtml}`;
+      sectionTitle.style.color = 'var(--danger)';
+      tagCloud.style.display = 'none';
+    } else {
+      sectionTitle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>全部书签 <span id="bookmarkCount" style="font-size:12px;color:var(--text-secondary);font-weight:400;margin-left:4px"></span>${selectToggleHtml}`;
+      sectionTitle.style.color = '';
+      tagCloud.style.display = '';
+    }
+    const countEl = document.getElementById('bookmarkCount');
+
+    countEl.textContent = `(${list.length}${this.state.searchQuery || this.state.activeTag ? ' 条匹配' : ' 条'})`;
+
+    this._updateBulkBar();
+
+    if (list.length === 0) {
+      grid.innerHTML = '';
+      grid.className = 'bookmark-grid';
+      document.getElementById('bulkBar').style.display = 'none';
+      if (this.state.currentFolder === this.SUGGESTED_DELETION_ID) {
+        empty.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg><h3>所有链接正常</h3><p>没有检测到失效链接，书签全部健康</p>`;
+      } else {
+        empty.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><h3>还没有书签</h3><p>点击"添加书签"手动创建，或点击"导入"从浏览器书签文件批量导入</p><button class="btn btn-primary" onclick="App.importBookmarks()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>导入书签</button>`;
+      }
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      grid.className = 'bookmark-grid' + (this.state.selectMode ? ' select-mode' : '');
+      grid.innerHTML = list.map(b => this._renderCard(b)).join('');
+    }
+  },
+
+  _renderCard(b) {
+    const faviconHtml = b.favicon
+      ? `<img class="card-favicon" src="${this._escAttr(b.favicon)}" loading="lazy" onerror="this.style.display='none'" alt="">`
+      : `<svg class="card-favicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`;
+    const statusHtml = b.isAlive !== null
+      ? `<span class="card-status ${b.isAlive ? 'alive' : 'dead'}" title="${b.isAlive ? '链接正常' : '链接失效'}"></span>`
+      : '';
+    const tagsHtml = b.tags && b.tags.length
+      ? `<div class="card-tags">${b.tags.map(t => `<span class="tag" onclick="event.stopPropagation();App.filterByTag('${this._escAttr(t)}')">${this._esc(t)}</span>`).join('')}</div>`
+      : '';
+    const descHtml = b.description ? `<div class="card-desc">${this._esc(b.description)}</div>` : '';
+    const folderHint = this.state.currentFolder === this.SUGGESTED_DELETION_ID && b.folderId
+      ? `<div class="card-desc" style="color:var(--text-secondary);font-size:11px">来自：${this._esc(this._getFolderPath(b.folderId))}</div>`
+      : '';
+    const isSelected = this.state.selectedIds.has(b.id);
+    const cardClick = this.state.selectMode
+      ? `App.toggleSelectBookmark('${b.id}', event)`
+      : '';
+
+    return `
+      <div class="card${isSelected ? ' selected' : ''}" data-id="${b.id}" onclick="${cardClick}" onmouseenter="${this.state.selectMode ? '' : `App._onCardHover(event, '${b.id}')`}" onmouseleave="App._onCardLeave(event)">
+        <div class="card-check${isSelected ? ' checked' : ''}" onclick="App.toggleSelectBookmark('${b.id}', event)"></div>
+        ${statusHtml}
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();App.showEditBookmarkModal('${b.id}')" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();App.confirmDeleteBookmark('${b.id}')" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
+        </div>
+        <div class="card-header">
+          ${faviconHtml}
+          <div style="flex:1;min-width:0">
+            <div class="card-title"><a href="${this._escAttr(b.url)}" target="_blank" onclick="${this.state.selectMode ? 'event.preventDefault()' : `App.onBookmarkClick('${b.id}')`}">${this._esc(b.title || b.url)}</a></div>
+            <div class="card-url">${this._esc(b.url)}</div>
+          </div>
+        </div>
+        ${descHtml}
+        ${folderHint}
+        ${tagsHtml}
+      </div>
+    `;
+  },
+
+  onBookmarkClick(id) {
+    Store.incrementClick(id);
+    this.refreshData();
+  },
+
+  // ====== Search ======
+  _searchTimer: null,
+  onSearch(value) {
+    clearTimeout(this._searchTimer);
+    this._searchTimer = setTimeout(() => {
+      this.state.searchQuery = value.trim();
+      this.state.selectedIds.clear();
+      this.state.selectMode = false;
+      this.render();
+    }, 300);
+  },
+
+  // ====== Sidebar ======
+  toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    sidebar.classList.toggle('open');
+    backdrop.classList.toggle('open');
+  },
+
+  toggleBloodline() {
+    const overlay = document.getElementById('graphOverlay');
+    const isOpen = overlay.classList.toggle('open');
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      BloodlineGraph.init(this.state.bookmarks, this.state.folders);
+    } else {
+      document.body.style.overflow = '';
+      BloodlineGraph.destroy();
+    }
+  },
+
+  // ====== Modals ======
+  showAddBookmarkModal() {
+    const folders = this.state.folders;
+    const folderOptions = [{ id: '', name: '根目录（无文件夹）' }, ...folders.map(f => ({ id: f.id, name: f.name }))];
+    this._showModal({
+      title: '添加书签',
+      body: `
+        <div class="form-group"><label>URL *</label><input type="url" id="bmUrl" placeholder="https://example.com"></div>
+        <div class="form-group"><label>标题</label><input type="text" id="bmTitle" placeholder="页面标题"></div>
+        <div class="form-group"><label>描述</label><textarea id="bmDesc" placeholder="备注说明（可选）"></textarea></div>
+        <div class="form-group"><label>标签</label><input type="text" id="bmTags" placeholder="多个标签用逗号分隔"><div class="form-hint">例如：技术, 前端, React</div></div>
+        <div class="form-group"><label>文件夹</label><select id="bmFolder">${folderOptions.map(f => `<option value="${f.id}">${this._esc(f.name)}</option>`).join('')}</select></div>
+      `,
+      onConfirm: () => {
+        const url = document.getElementById('bmUrl').value.trim();
+        if (!url) { this.notify('请输入 URL', 'error'); return false; }
+        try { new URL(url); } catch { this.notify('URL 格式不正确', 'error'); return false; }
+        const bm = {
+          url,
+          title: document.getElementById('bmTitle').value.trim() || url,
+          description: document.getElementById('bmDesc').value.trim(),
+          tags: document.getElementById('bmTags').value.split(',').map(t => t.trim()).filter(Boolean),
+          folderId: document.getElementById('bmFolder').value || null,
+          favicon: this._getFavicon(url)
+        };
+        Store.addBookmark(bm);
+        this.refreshData();
+        this.render();
+        this.notify('书签已添加', 'success');
+        return true;
+      }
+    });
+  },
+
+  showEditBookmarkModal(id) {
+    const bm = this.state.bookmarks.find(b => b.id === id);
+    if (!bm) return;
+    const folders = this.state.folders;
+    const folderOptions = [{ id: '', name: '根目录（无文件夹）' }, ...folders.map(f => ({ id: f.id, name: f.name }))];
+    this._showModal({
+      title: '编辑书签',
+      body: `
+        <div class="form-group"><label>URL *</label><input type="url" id="bmUrl" value="${this._escAttr(bm.url)}"></div>
+        <div class="form-group"><label>标题</label><input type="text" id="bmTitle" value="${this._escAttr(bm.title)}"></div>
+        <div class="form-group"><label>描述</label><textarea id="bmDesc">${this._esc(bm.description || '')}</textarea></div>
+        <div class="form-group"><label>标签</label><input type="text" id="bmTags" value="${this._escAttr((bm.tags || []).join(', '))}"><div class="form-hint">多个标签用逗号分隔</div></div>
+        <div class="form-group"><label>文件夹</label><select id="bmFolder">${folderOptions.map(f => `<option value="${f.id}"${(bm.folderId || '') === f.id ? ' selected' : ''}>${this._esc(f.name)}</option>`).join('')}</select></div>
+      `,
+      onConfirm: () => {
+        const url = document.getElementById('bmUrl').value.trim();
+        if (!url) { this.notify('请输入 URL', 'error'); return false; }
+        try { new URL(url); } catch { this.notify('URL 格式不正确', 'error'); return false; }
+        Store.updateBookmark(id, {
+          url,
+          title: document.getElementById('bmTitle').value.trim() || url,
+          description: document.getElementById('bmDesc').value.trim(),
+          tags: document.getElementById('bmTags').value.split(',').map(t => t.trim()).filter(Boolean),
+          folderId: document.getElementById('bmFolder').value || null,
+          favicon: this._getFavicon(url)
+        });
+        this.refreshData();
+        this.render();
+        this.notify('书签已更新', 'success');
+        return true;
+      }
+    });
+  },
+
+  confirmDeleteBookmark(id) {
+    const bm = this.state.bookmarks.find(b => b.id === id);
+    if (!bm) return;
+    const inSuggestion = this.state.currentFolder === this.SUGGESTED_DELETION_ID;
+    const hint = inSuggestion
+      ? `<p style="font-size:12px;color:var(--danger);margin-top:8px">此操作将同时从原文件夹「${this._esc(this._getFolderPath(bm.folderId))}」中删除该书签</p>`
+      : '';
+    this._showModal({
+      title: '确认删除',
+      body: `<p style="font-size:14px">确定要删除书签 <strong>${this._esc(bm.title)}</strong> 吗？此操作不可恢复。</p>${hint}`,
+      confirmText: '删除',
+      confirmClass: 'btn-danger',
+      onConfirm: () => {
+        Store.deleteBookmark(id);
+        this.refreshData();
+        this.render();
+        this.notify('书签已删除', 'success');
+        return true;
+      }
+    });
+  },
+
+  showAddFolderModal(parentId) {
+    const folders = this.state.folders;
+    const folderOptions = [{ id: '', name: '根目录' }, ...folders.filter(f => f.id !== parentId).map(f => ({ id: f.id, name: f.name }))];
+    this._showModal({
+      title: '新建文件夹',
+      body: `
+        <div class="form-group"><label>文件夹名称 *</label><input type="text" id="folderName" placeholder="输入文件夹名称"></div>
+        <div class="form-group"><label>父文件夹</label><select id="folderParent">${folderOptions.map(f => `<option value="${f.id}"${f.id === (parentId || '') ? ' selected' : ''}>${this._esc(f.name)}</option>`).join('')}</select></div>
+      `,
+      onConfirm: () => {
+        const name = document.getElementById('folderName').value.trim();
+        if (!name) { this.notify('请输入文件夹名称', 'error'); return false; }
+        Store.addFolder({
+          name,
+          parentId: document.getElementById('folderParent').value || null
+        });
+        this.refreshData();
+        this.render();
+        this.notify('文件夹已创建', 'success');
+        return true;
+      }
+    });
+  },
+
+  _showModal({ title, body, confirmText = '确认', confirmClass = 'btn-primary', onConfirm }) {
+    const container = document.getElementById('modalContainer');
+    const hasFooter = confirmText !== '' && confirmText !== null;
+    container.innerHTML = `
+      <div class="modal-overlay" onclick="if(event.target===this)App.closeModal()">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>${this._esc(title)}</h3>
+            <button class="btn btn-ghost btn-sm" onclick="App.closeModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="modal-body">${body}</div>
+          ${hasFooter ? `<div class="modal-footer">
+            <button class="btn" onclick="App.closeModal()">取消</button>
+            <button class="btn ${confirmClass}" id="modalConfirmBtn" onclick="App._handleModalConfirm()">${this._esc(confirmText)}</button>
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+    this._modalOnConfirm = onConfirm;
+    setTimeout(() => {
+      const firstInput = container.querySelector('input');
+      if (firstInput) firstInput.focus();
+    }, 100);
+  },
+
+  _handleModalConfirm() {
+    if (this._modalOnConfirm) {
+      const result = this._modalOnConfirm();
+      if (result !== false) this.closeModal();
+    }
+  },
+
+  closeModal() {
+    document.getElementById('modalContainer').innerHTML = '';
+    this._modalOnConfirm = null;
+  },
+
+  _cardHoverTimer: null,
+  openCardPreview(id) {
+    const bm = this.state.bookmarks.find(b => b.id === id);
+    if (!bm) return;
+    let host = '';
+    try { host = new URL(bm.url).hostname; } catch {}
+    document.getElementById('ppFavicon').src = bm.favicon || (host ? `https://${host}/favicon.ico` : '');
+    document.getElementById('ppFavicon').style.display = 'block';
+    document.getElementById('ppTitle').textContent = bm.title || bm.url;
+    const bodyEl = document.getElementById('ppBody');
+    const metaHtml = [
+      bm.tags && bm.tags.length ? `标签: ${bm.tags.join(', ')}` : '',
+      bm.folderId ? `来源: ${this._getFolderPath(bm.folderId)}` : '',
+      bm.clickCount ? `点击 ${bm.clickCount} 次` : ''
+    ].filter(Boolean).join(' | ');
+    const escapedUrl = this._escAttr(bm.url);
+    bodyEl.innerHTML = `<div id="ppLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-secondary);background:#fff;z-index:1">加载中...</div>
+      <iframe src="${escapedUrl}" referrerpolicy="no-referrer" loading="lazy" style="width:100%;height:100%;border:none;display:block;position:relative;z-index:0"
+        onload="document.getElementById('ppLoading').style.display='none'"
+        onerror="document.getElementById('ppLoading').style.display='none';document.getElementById('ppFallback').style.display='flex'"></iframe>
+      <div class="pp-error" id="ppFallback" style="display:none">
+        <span>该页面无法在预览中嵌入</span>
+        <a href="${escapedUrl}" target="_blank" style="color:var(--primary)">在新窗口打开</a>
+      </div>`;
+    clearTimeout(this._ppTimeout);
+    this._ppTimeout = setTimeout(() => {
+      document.getElementById('ppLoading').style.display = 'none';
+      document.getElementById('ppFallback').style.display = 'flex';
+    }, 8000);
+    document.getElementById('ppFooterMeta').textContent = metaHtml;
+    document.getElementById('ppOpenBtn').href = bm.url;
+    document.getElementById('cardPreview').classList.add('open');
+  },
+
+  _onCardHover(e, id) {
+    clearTimeout(this._cardHoverTimer);
+    this._cardHoverTimer = setTimeout(() => {
+      this.openCardPreview(id);
+    }, 600);
+  },
+
+  _onCardLeave(e) {
+    clearTimeout(this._cardHoverTimer);
+  },
+
+  closeCardPreview() {
+    document.getElementById('cardPreview').classList.remove('open');
+  },
+
+  _initCardPreview() {
+    const overlay = document.getElementById('cardPreview');
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) this.closeCardPreview();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) {
+        this.closeCardPreview();
+      }
+    });
+  },
+
+  // ====== Import ======
+  importBookmarks() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.html,.htm';
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = ImportService.parseHTML(text);
+        if (parsed.bookmarks.length === 0) {
+          this.notify('未在文件中找到有效书签', 'error');
+          return;
+        }
+        const result = Store.importData(parsed.bookmarks, parsed.folders);
+        Store._updateOrigBackup();
+        this.closeModal();
+        this.refreshData();
+        this.state.groupingMode = 'original';
+        this.state.currentFolder = null;
+        this.render();
+        const rootFolders = this.state.folders.filter(f => !f.parentId);
+        this.notify(`导入 ${result.added} 条书签 · ${parsed.stats.totalFolders} 个文件夹 · 可切换 AI 分组`, 'success');
+      } catch (err) {
+        this.notify('文件解析失败：无效的书签文件', 'error');
+      }
+    };
+    input.click();
+  },
+
+  // ====== Export ======
+
+  // ====== Export ======
+  exportBookmarks() {
+    if (this.state.bookmarks.length === 0) {
+      this.notify('没有可导出的书签', 'warning');
+      return;
+    }
+    const html = ExportService.generateHTML(this.state.bookmarks, this.state.folders);
+    const now = new Date();
+    const filename = `bookmarks_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.html`;
+    ExportService.download(html, filename);
+    this.notify('书签已导出', 'success');
+  },
+
+  // ====== Link Checker ======
+  async checkLinks() {
+    const bookmarks = this.state.bookmarks;
+    if (bookmarks.length === 0) {
+      this.notify('没有可检测的书签', 'warning');
+      return;
+    }
+    const btn = document.getElementById('btnCheckLinks');
+    btn.disabled = true;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> <span class="btn-label">检测中...</span>';
+
+    this._showModal({
+      title: '链接有效性检测',
+      confirmText: '',
+      body: `
+        <div id="checkProgress" style="text-align:center;padding:20px 0">
+          <div style="font-size:14px;margin-bottom:8px" id="checkStatus">正在检测...</div>
+          <div style="font-size:24px;font-weight:700;color:var(--primary)" id="checkCount">0 / ${bookmarks.length}</div>
+          <div class="progress-bar"><div class="progress-bar-fill" id="checkBar" style="width:0%"></div></div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
+            <button class="btn btn-danger" id="btnAbortCheck" onclick="LinkChecker.abort()">停止检测</button>
+            <button class="btn btn-primary" style="display:none" id="btnCloseCheck" onclick="App.closeModal();App.refreshData();App.render()">完成</button>
+          </div>
+          <div id="checkResult" style="margin-top:16px;font-size:13px"></div>
+        </div>
+      `,
+      onConfirm: () => { return false; }
+    });
+
+    LinkChecker.checkAll(bookmarks,
+      (checked, total) => {
+        document.getElementById('checkCount').textContent = `${checked} / ${total}`;
+        document.getElementById('checkBar').style.width = `${(checked / total) * 100}%`;
+      },
+      (results) => {
+        let alive = 0, dead = 0;
+        results.forEach(r => {
+          Store.updateBookmark(r.id, { isAlive: r.isAlive, lastChecked: Date.now() });
+          if (r.isAlive) alive++; else dead++;
+        });
+        document.getElementById('checkStatus').textContent = '检测完成';
+        document.getElementById('checkBar').style.display = 'none';
+        document.getElementById('checkProgress').querySelector('.progress-bar').style.display = 'none';
+        let resultHtml = `
+          <span class="badge badge-success">正常 ${alive}</span>
+          <span class="badge badge-danger">失效 ${dead}</span>
+        `;
+        if (dead > 0) {
+          resultHtml += `<p style="margin-top:12px;font-size:12px;color:var(--text-secondary)">失效链接已归入左侧「建议删除」文件夹</p>`;
+        }
+        document.getElementById('checkResult').innerHTML = resultHtml;
+        document.getElementById('btnAbortCheck').style.display = 'none';
+        document.getElementById('btnCloseCheck').style.display = '';
+        btn.disabled = false;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> <span class="btn-label">检测链接</span>';
+      }
+    );
+  },
+
+  removeDeadLinks() {
+    const dead = this.state.bookmarks.filter(b => b.isAlive === false);
+    dead.forEach(b => Store.deleteBookmark(b.id));
+    this.notify(`已删除 ${dead.length} 条失效链接`, 'success');
+  },
+
+  // ====== Helpers ======
+  _getFavicon(url) {
+    try {
+      const u = new URL(url);
+      return `${u.protocol}//${u.hostname}/favicon.ico`;
+    } catch { return ''; }
+  },
+
+  _esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  },
+
+  _escAttr(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  },
+
+  // ====== Notifications ======
+  notify(message, type) {
+    const container = document.getElementById('toastContainer');
+    const icons = {
+      success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>',
+      error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+      warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4"/><circle cx="12" cy="17" r="0.5"/></svg>',
+      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+    };
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type || 'info'}`;
+    toast.innerHTML = `${icons[type] || icons.info} ${this._esc(message)}`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.remove(); }, 3500);
+  }
+};
+
+// ============ BloodlineGraph ============
+const BloodlineGraph = {
+  _nodes: [],
+  _edges: [],
+  _sim: null,
+  _ctx: null,
+  _canvas: null,
+  _animId: null,
+  _hovered: null,
+  _transform: { x: 0, y: 0, scale: 1 },
+  _dragging: false,
+  _dragStart: { x: 0, y: 0 },
+  _dragTransStart: { x: 0, y: 0 },
+
+  init(bookmarks, folders) {
+    this._buildGraph(bookmarks, folders);
+    this._setupCanvas();
+    this._startSimulation();
+    this._bindEvents();
+    this._updateStats();
+  },
+
+  destroy() {
+    if (this._animId) { cancelAnimationFrame(this._animId); this._animId = null; }
+    this._nodes = []; this._edges = [];
+    if (this._canvas) { this._ctx = null; this._canvas = null; }
+  },
+
+  _buildGraph(bookmarks) {
+    const labels = new Map();
+    const hosts = new Map();
+    bookmarks.forEach(bm => {
+      let host = '';
+      try { host = new URL(bm.url).hostname.replace(/^www\./, ''); } catch {}
+      if (!hosts.has(host)) hosts.set(host, []);
+      hosts.get(host).push(bm);
+    });
+
+    const nodeMap = new Map();
+    let idx = 0;
+
+    // Phase 1: group by host, pick representatives for large groups
+    const groupReps = [];
+    for (const [host, bms] of hosts) {
+      if (bms.length <= 3) {
+        bms.forEach(bm => {
+          const id = 'n' + idx++;
+          const n = { id, bookmark: bm, x: (Math.random()-0.5)*600, y: (Math.random()-0.5)*600, vx: 0, vy: 0, radius: 5, host };
+          this._nodes.push(n);
+          nodeMap.set(bm.url, n);
+          groupReps.push(id);
+        });
+      } else {
+        // Create group node + individual nodes with attraction
+        const groupId = 'n' + idx++;
+        const gn = { id: groupId, bookmark: bms[0], isGroup: true, groupSize: bms.length, x: (Math.random()-0.5)*600, y: (Math.random()-0.5)*600, vx: 0, vy: 0, radius: 8 + Math.min(bms.length, 15), host, groupNodes: [] };
+        this._nodes.push(gn);
+        bms.forEach(bm => {
+          const cid = 'n' + idx++;
+          const cn = { id: cid, bookmark: bm, x: gn.x + (Math.random()-0.5)*80, y: gn.y + (Math.random()-0.5)*80, vx: 0, vy: 0, radius: 4, host, groupId };
+          this._nodes.push(cn);
+          gn.groupNodes.push(cid);
+          nodeMap.set(bm.url, cn);
+          // Attraction to group
+          this._edges.push({ source: cid, target: groupId, strength: 0.03, type: 'group' });
+        });
+        groupReps.push(groupId);
+      }
+    }
+
+    // Phase 2: connect group reps that share the same domain
+    for (let i = 0; i < groupReps.length; i++) {
+      for (let j = i+1; j < groupReps.length; j++) {
+        const a = this._nodes.find(n => n.id === groupReps[i]);
+        const b = this._nodes.find(n => n.id === groupReps[j]);
+        if (!a || !b) continue;
+        if (a.host === b.host) {
+          this._edges.push({ source: a.id, target: b.id, strength: 0.5, type: 'domain' });
+        }
+      }
+    }
+
+    // Phase 3: connect bookmarks with shared path prefix
+    const pathGroups = new Map();
+    bookmarks.forEach(bm => {
+      try {
+        const u = new URL(bm.url);
+        const parts = u.pathname.split('/').filter(Boolean);
+        for (let i = 1; i <= Math.min(parts.length, 3); i++) {
+          const prefix = u.hostname + '/' + parts.slice(0, i).join('/');
+          if (!pathGroups.has(prefix)) pathGroups.set(prefix, []);
+          pathGroups.get(prefix).push(bm);
+        }
+      } catch {}
+    });
+    for (const [, bms] of pathGroups) {
+      if (bms.length > 1 && bms.length < 15) {
+        for (let i = 0; i < bms.length; i++) {
+          for (let j = i+1; j < bms.length; j++) {
+            const a = nodeMap.get(bms[i].url);
+            const b = nodeMap.get(bms[j].url);
+            if (a && b && a.host !== b.host) {
+              this._edges.push({ source: a.id, target: b.id, strength: 0.15, type: 'path' });
+            }
+          }
+        }
+      }
+    }
+
+    // Phase 4: same folder connections
+    const folderNodes = new Map();
+    bookmarks.forEach(bm => {
+      if (!bm.folderId) return;
+      if (!folderNodes.has(bm.folderId)) folderNodes.set(bm.folderId, []);
+      folderNodes.get(bm.folderId).push(bm);
+    });
+    for (const [, bms] of folderNodes) {
+      if (bms.length < 4) {
+        for (let i = 0; i < bms.length; i++) {
+          for (let j = i+1; j < bms.length; j++) {
+            this._edges.push({ source: nodeMap.get(bms[i].url)?.id, target: nodeMap.get(bms[j].url)?.id, strength: 0.08, type: 'folder' });
+          }
+        }
+      }
+    }
+  },
+
+  _setupCanvas() {
+    this._canvas = document.getElementById('graphCanvas');
+    const wrap = document.getElementById('graphCanvasWrap');
+    this._canvas.width = wrap.clientWidth;
+    this._canvas.height = wrap.clientHeight;
+    this._ctx = this._canvas.getContext('2d');
+    this._transform = { x: this._canvas.width/2, y: this._canvas.height/2, scale: 1 };
+  },
+
+  _startSimulation() {
+    const alpha = { value: 1 };
+    const decay = 0.998;
+    const minAlpha = 0.001;
+    const centerX = this._canvas.width / 2;
+    const centerY = this._canvas.height / 2;
+
+    const step = () => {
+      if (alpha.value < minAlpha) { this._render(); return; }
+      alpha.value *= decay;
+
+      // Forces
+      const nodes = this._nodes;
+      const repulsion = 3000;
+      const attraction = 0.005;
+      const centering = 0.002;
+
+      for (let i = 0; i < nodes.length; i++) {
+        let fx = 0, fy = 0;
+        // Repulsion from all others (approximate with random subset for speed)
+        const sampleSize = Math.min(50, nodes.length);
+        for (let s = 0; s < sampleSize; s++) {
+          const j = Math.floor(Math.random() * nodes.length);
+          if (i === j) continue;
+          let dx = nodes[i].x - nodes[j].x;
+          let dy = nodes[i].y - nodes[j].y;
+          const distSq = dx*dx + dy*dy + 1;
+          const force = repulsion / distSq;
+          fx += dx * force / distSq;
+          fy += dy * force / distSq;
+        }
+
+        // Center gravity
+        fx += (centerX - nodes[i].x) * centering;
+        fy += (centerY - nodes[i].y) * centering;
+
+        nodes[i].vx = (nodes[i].vx + fx * alpha.value) * 0.9;
+        nodes[i].vy = (nodes[i].vy + fy * alpha.value) * 0.9;
+      }
+
+      // Edge attraction
+      for (const e of this._edges) {
+        const a = nodes.find(n => n.id === e.source);
+        const b = nodes.find(n => n.id === e.target);
+        if (!a || !b || !e.strength) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.sqrt(dx*dx + dy*dy) + 1;
+        const f = (dist - (a.isGroup ? 60 : 40)) * e.strength * alpha.value;
+        a.vx += dx * f / dist;
+        a.vy += dy * f / dist;
+        b.vx -= dx * f / dist;
+        b.vy -= dy * f / dist;
+      }
+
+      // Apply velocity
+      for (const n of nodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+      }
+
+      this._render();
+      this._animId = requestAnimationFrame(step);
+    };
+
+    this._animId = requestAnimationFrame(step);
+  },
+
+  _render() {
+    const ctx = this._ctx;
+    const w = this._canvas.width;
+    const h = this._canvas.height;
+    const t = this._transform;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(t.scale, t.scale);
+
+    // Draw edges
+    const nodeMap = new Map(this._nodes.map(n => [n.id, n]));
+    const drawn = new Set();
+    for (const e of this._edges) {
+      const a = nodeMap.get(e.source);
+      const b = nodeMap.get(e.target);
+      if (!a || !b) continue;
+      const key = [a.id, b.id].sort().join('-');
+      if (drawn.has(key)) continue; drawn.add(key);
+      const alpha = e.strength * 2;
+      if (e.type === 'domain') { ctx.strokeStyle = `rgba(99,102,241,${alpha})`; ctx.lineWidth = 2; }
+      else if (e.type === 'path') { ctx.strokeStyle = `rgba(16,185,129,${alpha})`; ctx.lineWidth = 1; }
+      else if (e.type === 'folder') { ctx.strokeStyle = `rgba(245,158,11,${alpha})`; ctx.lineWidth = 0.7; }
+      else { ctx.strokeStyle = `rgba(156,163,175,${alpha*0.6})`; ctx.lineWidth = 0.5; }
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+
+    // Draw nodes
+    for (const n of this._nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+      if (n === this._hovered) {
+        ctx.fillStyle = '#6366f1';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 3;
+      } else if (n.isGroup) {
+        ctx.fillStyle = 'rgba(99,102,241,0.3)';
+        ctx.strokeStyle = 'var(--primary)';
+        ctx.lineWidth = 2;
+      } else {
+        const hash = n.host.split('').reduce((a,c) => a + c.charCodeAt(0), 0);
+        const hue = hash * 37 % 360;
+        ctx.fillStyle = `hsl(${hue},60%,55%)`;
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 1;
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Group label
+      if (n.isGroup && (t.scale > 0.4 || n === this._hovered)) {
+        const name = n.bookmark.title || n.host;
+        const label = name.length > 12 ? name.slice(0,12) + '..' : name;
+        ctx.fillStyle = '#1a1d23';
+        ctx.font = `${12/t.scale}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`${label} (${n.groupSize})`, n.x, n.y - n.radius - 6/t.scale);
+      }
+    }
+
+    // Draw hovered node label
+    if (this._hovered && !this._hovered.isGroup) {
+      const n = this._hovered;
+      const name = (n.bookmark.title || n.bookmark.url).slice(0, 25);
+      ctx.fillStyle = '#1a1d23';
+      ctx.font = `bold ${11/t.scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(name, n.x, n.y - n.radius - 5/t.scale);
+    }
+
+    ctx.restore();
+  },
+
+  _screenToWorld(sx, sy) {
+    const rect = this._canvas.getBoundingClientRect();
+    const t = this._transform;
+    return {
+      x: (sx - rect.left - t.x) / t.scale,
+      y: (sy - rect.top - t.y) / t.scale
+    };
+  },
+
+  _findNode(wx, wy) {
+    const threshold = 20;
+    let closest = null, closestDist = Infinity;
+    for (const n of this._nodes) {
+      const dx = n.x - wx, dy = n.y - wy;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < n.radius + 6 && dist < closestDist) { closest = n; closestDist = dist; }
+    }
+    return closest;
+  },
+
+  _bindEvents() {
+    const wrap = document.getElementById('graphCanvasWrap');
+    const canvas = this._canvas;
+    const tooltip = document.getElementById('graphTooltip');
+
+    const onDown = e => {
+      this._dragging = true;
+      this._dragStart = { x: e.clientX, y: e.clientY };
+      this._dragTransStart = { ...this._transform };
+    };
+
+    const onMove = e => {
+      if (this._dragging) {
+        this._transform.x = this._dragTransStart.x + (e.clientX - this._dragStart.x);
+        this._transform.y = this._dragTransStart.y + (e.clientY - this._dragStart.y);
+        return;
+      }
+      const w = this._screenToWorld(e.clientX, e.clientY);
+      const node = this._findNode(w.x, w.y);
+      this._hovered = node;
+      if (node && !node.isGroup) {
+        tooltip.style.display = 'block';
+        tooltip.style.left = (e.clientX - wrap.getBoundingClientRect().left + 16) + 'px';
+        tooltip.style.top = (e.clientY - wrap.getBoundingClientRect().top + 16) + 'px';
+        const bm = node.bookmark;
+        let host = ''; try { host = new URL(bm.url).hostname; } catch {}
+        tooltip.innerHTML = `<div class="tt-title">${(bm.title||'').slice(0,60)}</div><div class="tt-url">${host}</div><div class="tt-info">${bm.tags && bm.tags.length ? '标签: '+bm.tags.join(', ') : ''}</div>`;
+      } else if (node && node.isGroup) {
+        tooltip.style.display = 'block';
+        tooltip.style.left = (e.clientX - wrap.getBoundingClientRect().left + 16) + 'px';
+        tooltip.style.top = (e.clientY - wrap.getBoundingClientRect().top + 16) + 'px';
+        tooltip.innerHTML = `<div class="tt-title">${node.host}</div><div class="tt-info">${node.groupSize} 个书签</div>`;
+      } else {
+        tooltip.style.display = 'none';
+      }
+    };
+
+    const onUp = () => { this._dragging = false; };
+
+    const onWheel = e => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      const newScale = Math.max(0.15, Math.min(4, this._transform.scale * delta));
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      this._transform.x = mx - (mx - this._transform.x) * (newScale / this._transform.scale);
+      this._transform.y = my - (my - this._transform.y) * (newScale / this._transform.scale);
+      this._transform.scale = newScale;
+    };
+
+    wrap.addEventListener('mousedown', onDown);
+    wrap.addEventListener('mousemove', onMove);
+    wrap.addEventListener('mouseup', onUp);
+    wrap.addEventListener('mouseleave', onUp);
+    wrap.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('resize', () => {
+      if (!this._canvas) return;
+      this._canvas.width = wrap.clientWidth;
+      this._canvas.height = wrap.clientHeight;
+    });
+
+    this._cleanup = () => {
+      wrap.removeEventListener('mousedown', onDown);
+      wrap.removeEventListener('mousemove', onMove);
+      wrap.removeEventListener('mouseup', onUp);
+      wrap.removeEventListener('mouseleave', onUp);
+      wrap.removeEventListener('wheel', onWheel);
+    };
+  },
+
+  _updateStats() {
+    const stats = document.getElementById('graphStats');
+    if (stats) stats.textContent = `${this._nodes.length} 节点 · ${this._edges.length} 关联`;
+  },
+
+  zoomIn() {
+    this._transform.scale = Math.min(4, this._transform.scale * 1.3);
+  },
+
+  zoomOut() {
+    this._transform.scale = Math.max(0.15, this._transform.scale * 0.7);
+  },
+
+  resetView() {
+    const w = this._canvas?.width || 800;
+    const h = this._canvas?.height || 600;
+    this._transform = { x: w/2, y: h/2, scale: 1 };
+  }
+};
+
+// ============ Init ============
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
