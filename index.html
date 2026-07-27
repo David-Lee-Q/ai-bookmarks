@@ -423,15 +423,22 @@ input,textarea,select{font-family:inherit;font-size:inherit}
 @media(max-width:768px){
   .header{padding:10px 14px;gap:8px}
   .header-actions{gap:4px}
-  .header-actions .btn{padding:7px 10px;font-size:12px}
+  .header-actions .btn{padding:8px 10px;font-size:12px;min-height:38px}
   .header-actions .btn span.btn-label{display:none}
   .recommend-grid,.bookmark-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
   .card{padding:12px}
   .card-title{font-size:13px}
   .card-url{font-size:10px}
+  .card-actions{opacity:1;top:4px;right:4px}
+  .card-actions .btn{min-width:36px;min-height:36px;padding:6px}
+  .card-actions .btn svg{width:16px;height:16px}
   .content-scroll{padding:12px}
-  .modal{width:95%;max-width:none}
-  .grouping-toggle button{font-size:11px;padding:4px 6px}
+  .modal{width:calc(100% - 24px);max-width:none;margin:12px;max-height:90vh}
+  .modal-header{padding:14px 16px}
+  .modal-body{padding:14px 16px}
+  .modal-footer{padding:12px 16px;flex-wrap:wrap;gap:6px}
+  .modal-footer .btn{flex:1;min-width:0;justify-content:center}
+  .grouping-toggle button{font-size:11px;padding:5px 8px;min-height:34px}
   .card-preview-popup{width:90vw}
   .graph-header{padding:10px 14px}
   .graph-header h2{font-size:14px}
@@ -439,28 +446,69 @@ input,textarea,select{font-family:inherit;font-size:inherit}
   .graph-stats{font-size:10px}
   .graph-actions{bottom:12px;right:12px}
   .graph-actions .btn{width:36px;height:36px;padding:4px;font-size:16px}
+  .form-group input,.form-group textarea,.form-group select{padding:10px 12px;font-size:16px}
+  .form-group label{font-size:14px}
+  .section-title{font-size:15px}
+  .sidebar{width:260px}
+  .tree-item{padding:9px 12px;font-size:14px;min-height:40px}
+  .tree-item svg{width:18px;height:18px}
+  .tree-item .count{font-size:12px}
 }
 @media(max-width:640px){
-  .header{padding:8px 10px;gap:6px}
-  .header-search{max-width:none;flex:1}
-  .header-search input{padding:7px 8px 7px 30px;font-size:13px}
-  .header-search svg{left:8px;width:14px;height:14px}
-  .header-logo{font-size:15px}
+  .header{padding:8px 10px;gap:6px;flex-wrap:wrap}
+  .header-logo{font-size:15px;gap:4px}
   .header-logo svg{width:20px;height:20px}
-  .header-actions .btn svg{width:18px;height:18px}
-  .btn{font-size:12px;padding:6px 8px}
+  .header-search{max-width:none;flex:1 1 100%;order:3}
+  .header-search input{padding:10px 10px 10px 32px;font-size:16px;min-height:40px}
+  .header-search svg{left:10px;width:15px;height:15px}
+  .header-actions{order:2}
+  .header-actions .btn svg{width:20px;height:20px}
+  .header-actions .btn{padding:8px;min-height:38px;min-width:38px;border-radius:var(--radius-sm)}
+  .btn{font-size:12px;padding:8px 12px;min-height:40px}
   .btn span.btn-label{display:none}
-  .btn svg{width:18px;height:18px}
-  .recommend-grid,.bookmark-grid{grid-template-columns:1fr;gap:8px}
+  .btn svg{width:20px;height:20px}
+  .recommend-grid,.bookmark-grid{grid-template-columns:1fr;gap:10px}
   .content-scroll{padding:10px}
   .section-title{font-size:14px}
-  .card{padding:10px;gap:6px}
-  .card-title{font-size:13px}
+  .card{padding:12px;gap:8px;border-radius:var(--radius-sm)}
+  .card-title{font-size:14px}
+  .card-url{font-size:11px}
+  .card-desc{font-size:13px}
+  .card-actions .btn{min-width:40px;min-height:40px;padding:8px}
+  .card-actions .btn svg{width:18px;height:18px}
   .card-preview-overlay{display:none!important}
-  .auth-card{padding:24px;width:92%}
+  .auth-card{padding:28px 20px;width:calc(100% - 24px);max-width:380px;margin:16px}
   .auth-card h1{font-size:18px}
+  .auth-card .subtitle{font-size:13px}
+  .auth-card input{padding:12px 14px;font-size:16px;min-height:44px}
+  .auth-card .btn-submit{padding:12px;font-size:15px;min-height:44px}
+  .auth-card .form-group{margin-bottom:14px}
   .toast-container{left:10px;right:10px;bottom:10px}
-  .toast{font-size:12px;padding:10px 12px;max-width:none}
+  .toast{font-size:13px;padding:12px 14px;max-width:none}
+  .modal{width:calc(100% - 16px);margin:8px;max-height:92vh;border-radius:16px 16px 0 0}
+  .modal-header h3{font-size:15px}
+  .modal-body{max-height:55vh}
+  .sidebar{width:85vw;max-width:300px}
+  .context-menu{min-width:160px}
+  .context-menu-item{padding:12px 16px;font-size:14px;min-height:44px}
+  .context-menu-item svg{width:18px;height:18px}
+  .tag{padding:4px 10px;font-size:12px;min-height:28px}
+  .card-favicon{width:24px;height:24px}
+  .folder-bulk-bar{padding:10px 14px;font-size:13px}
+  .bulk-bar{padding:12px 16px;font-size:14px;flex-wrap:wrap;gap:8px}
+  .bulk-bar .btn{padding:8px 12px;font-size:12px;min-height:36px}
+  .checkbox-label,.radio-label{font-size:14px;padding:10px 0}
+  .tree-item{padding:11px 14px;font-size:15px;min-height:44px;gap:8px}
+  .tree-item svg{width:20px;height:20px}
+  .grouping-toggle{margin:0 10px 8px}
+  .grouping-toggle button{font-size:12px;padding:7px 10px;min-height:36px}
+  .sidebar-tree{gap:2px}
+  .sidebar-header{padding:14px 16px 10px;font-size:14px}
+  .folder-select-mode .tree-item{min-height:48px}
+  .graph-overlay .graph-header{padding:10px 14px}
+  .graph-overlay .graph-header h2{font-size:14px}
+  .graph-actions .btn{width:40px;height:40px;padding:6px;font-size:18px}
+  .auth-page{padding:0}
 }
 @media(min-width:1025px){.menu-btn{display:none!important}}
 
@@ -468,6 +516,7 @@ input,textarea,select{font-family:inherit;font-size:inherit}
   .card-preview-overlay{display:none!important}
   .card{cursor:default}
   .card:hover{transform:none;box-shadow:var(--shadow)}
+  .card-actions{opacity:1}
 }
 .context-menu{position:fixed;z-index:250;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:4px 0;min-width:140px;animation:fadeIn .1s}
 .context-menu-item{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;cursor:pointer;transition:background .1s}
@@ -589,7 +638,7 @@ input,textarea,select{font-family:inherit;font-size:inherit}
           <span class="btn-label">链接血缘</span>
         </button>
         <a class="btn" href="/extension/install.html" target="_blank" title="安装浏览器扩展 (Chrome / Firefox / Edge)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 7 12 3 8 7"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M20 15v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
           <span class="btn-label">安装扩展</span>
         </a>
         <div class="theme-switcher" id="themeSwitcher" title="切换主题">
@@ -2759,6 +2808,11 @@ const App = {
 
   _cardHoverTimer: null,
   openCardPreview(id) {
+    const card = document.querySelector(`.card[data-id="${id}"]`);
+    if (card) {
+      const actions = card.querySelector('.card-actions');
+      if (actions && actions.matches(':hover')) return;
+    }
     const bm = this.state.bookmarks.find(b => b.id === id);
     if (!bm) return;
     let host = '';

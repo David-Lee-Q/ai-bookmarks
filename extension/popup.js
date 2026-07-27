@@ -92,9 +92,40 @@
   }
 
   async function pushToApi() {
-    var bms = allBm.map(function(b) { return { id: b.id, url: b.url, title: b.title || '', folder: b.folder || '', folder_id: null, click_count: b.clickCount || 0, added_at: b.addedAt || Date.now() }; });
-    var result = await apiFetch('/api/sync', { method: 'POST', body: JSON.stringify({ bookmarks: bms, folders: [] }) });
+    var foldersOut = buildFoldersFromBm();
+    var bms = allBm.map(function(b) {
+      var fullPath = b.folder || '';
+      var leaf = fullPath.indexOf('/') >= 0 ? fullPath.split('/').pop().trim() : fullPath;
+      return { id: b.id, url: b.url, title: b.title || '', folder: leaf, folder_id: null, click_count: b.clickCount || 0, added_at: b.addedAt || Date.now() };
+    });
+    var result = await apiFetch('/api/sync', { method: 'POST', body: JSON.stringify({ bookmarks: bms, folders: foldersOut }) });
     return {ok: true, count: result.bookmarks ? result.bookmarks.length : 0, viaApi: true};
+  }
+
+  function genUUID() {
+    return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) { var r = Math.random()*16|0, v = c==='x'?r:(r&0x3|0x8); return v.toString(16); });
+  }
+
+  function buildFoldersFromBm() {
+    var fmap = {};
+    allBm.forEach(function(b) {
+      var name = b.folder;
+      if (!name) return;
+      var parts = name.split('/');
+      var parentId = null;
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i].trim();
+        if (!part) continue;
+        var key = (parentId || '') + '/' + part;
+        if (!fmap[key]) {
+          fmap[key] = { id: genUUID(), name: part, parent_id: parentId, created_at: Date.now() };
+          parentId = fmap[key].id;
+        } else {
+          parentId = fmap[key].id;
+        }
+      }
+    });
+    return Object.values(fmap);
   }
 
   async function tryApiSync() {
@@ -401,14 +432,19 @@
     return n;
   }
 
-  function buildFolderMap(tree, map) {
+  function buildFolderMap(tree, map, prefix) {
+    if (!prefix) prefix = '';
     if (!tree) return;
     for (var i = 0; i < tree.length; i++) {
       var node = tree[i];
       if (node.id && node.title && node.title !== 'root' && node.title !== '') {
-        map[node.id] = node.title;
+        var fullPath = prefix ? prefix + '/' + node.title : node.title;
+        map[node.id] = fullPath;
       }
-      if (node.children) buildFolderMap(node.children, map);
+      if (node.children) {
+        var childPath = (node.title && node.title !== 'root') ? (prefix ? prefix + '/' + node.title : node.title) : prefix;
+        buildFolderMap(node.children, map, childPath);
+      }
     }
   }
 
@@ -423,9 +459,10 @@
           url: node.url,
           addedAt: node.dateAdded || Date.now(),
           parentId: node.parentId || ''
-    });
-  }
-  }
+        });
+      }
+      if (node.children) walkTree(node.children, out);
+    }
   }
 
   /* ---- settings ---- */
@@ -652,16 +689,24 @@
 
                 for (var j = 0; j < bookmarks.length; j++) {
                   var b = bookmarks[j];
-                  var folderName = b.folder || '';
+                  var folderPath = b.folder || '';
                   var folderId = null;
-                  if (folderName) {
-                    if (!folderMap[folderName]) {
-                      var newFolder = { id: genId(), name: folderName, parentId: null, createdAt: Date.now() };
-                      existingFolders.push(newFolder);
-                      folderMap[folderName] = newFolder.id;
-                      folderAdded++;
+                  if (folderPath) {
+                    var parts = folderPath.split('/');
+                    var parentId = null;
+                    for (var k = 0; k < parts.length; k++) {
+                      var part = parts[k].trim();
+                      if (!part) continue;
+                      var mapKey = (parentId || '') + '/' + part;
+                      if (!folderMap[mapKey]) {
+                        var newFolder = { id: genId(), name: part, parentId: parentId, createdAt: Date.now() };
+                        existingFolders.push(newFolder);
+                        folderMap[mapKey] = newFolder.id;
+                        folderAdded++;
+                      }
+                      parentId = folderMap[mapKey];
+                      folderId = parentId;
                     }
-                    folderId = folderMap[folderName];
                   }
 
                   var existIdx = urlMap[b.url];
@@ -894,8 +939,13 @@
       var apiOk = false;
       try {
         // API sync: pull + push in one call
-        var bms = allBm.map(function(b) { return { id: b.id, url: b.url, title: b.title || '', folder: b.folder || '', folder_id: null, click_count: b.clickCount || 0, added_at: b.addedAt || Date.now() }; });
-        var result = await apiFetch('/api/sync', { method: 'POST', body: JSON.stringify({ bookmarks: bms, folders: [] }) });
+        var foldersOut = buildFoldersFromBm();
+        var bms = allBm.map(function(b) {
+          var fullPath = b.folder || '';
+          var leaf = fullPath.indexOf('/') >= 0 ? fullPath.split('/').pop().trim() : fullPath;
+          return { id: b.id, url: b.url, title: b.title || '', folder: leaf, folder_id: null, click_count: b.clickCount || 0, added_at: b.addedAt || Date.now() };
+        });
+        var result = await apiFetch('/api/sync', { method: 'POST', body: JSON.stringify({ bookmarks: bms, folders: foldersOut }) });
         if (result && result.bookmarks) {
           var fdNameMap = {};
           (result.folders || []).forEach(function(f) { fdNameMap[f.id] = f.name; });

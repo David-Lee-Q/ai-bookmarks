@@ -523,27 +523,29 @@
         <span class="mockup-btn" style="margin-left:auto;font-size:10px">关闭</span>
       </div>
       <div style="background:#0d0d1a;border-radius:6px;padding:20px;text-align:center;position:relative">
-        <svg viewBox="0 0 400 200" style="width:100%;max-width:500px;height:auto">
-          <line x1="200" y1="50" x2="200" y2="100" stroke="#6366f1" stroke-width="1.5" opacity="0.6"/>
-          <line x1="200" y1="50" x2="150" y2="130" stroke="#6366f1" stroke-width="1" opacity="0.6"/>
-          <line x1="200" y1="50" x2="250" y2="130" stroke="#6366f1" stroke-width="1" opacity="0.6"/>
-          <line x1="200" y1="100" x2="130" y2="170" stroke="#10b981" stroke-width="1" opacity="0.6"/>
-          <line x1="200" y1="100" x2="270" y2="170" stroke="#10b981" stroke-width="1" opacity="0.6"/>
-          <line x1="150" y1="130" x2="80" y2="180" stroke="#f59e0b" stroke-width="1" opacity="0.6"/>
-          <line x1="150" y1="130" x2="170" y2="180" stroke="#10b981" stroke-width="1" opacity="0.6"/>
-          <line x1="250" y1="130" x2="320" y2="180" stroke="#f59e0b" stroke-width="1" opacity="0.6"/>
-          <line x1="250" y1="130" x2="230" y2="180" stroke="#6366f1" stroke-width="1" opacity="0.6"/>
-          <circle cx="200" cy="50" r="12" fill="#6366f1" opacity="0.8"/>
-          <circle cx="200" cy="100" r="8" fill="#818cf8" opacity="0.7"/>
-          <circle cx="150" cy="130" r="7" fill="#a78bfa" opacity="0.7"/>
-          <circle cx="250" cy="130" r="7" fill="#a78bfa" opacity="0.7"/>
-          <circle cx="130" cy="170" r="5" fill="#10b981" opacity="0.7"/>
-          <circle cx="170" cy="180" r="5" fill="#34d399" opacity="0.7"/>
-          <circle cx="230" cy="180" r="5" fill="#818cf8" opacity="0.7"/>
-          <circle cx="270" cy="170" r="5" fill="#34d399" opacity="0.7"/>
-          <circle cx="80" cy="180" r="5" fill="#f59e0b" opacity="0.7"/>
-          <circle cx="320" cy="180" r="5" fill="#fbbf24" opacity="0.7"/>
+        <div style="position:relative;width:100%;max-width:500px;margin:0 auto;padding-bottom:50%">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" style="position:absolute;top:0;left:0;width:100%;height:100%">
+          <line x1="200" y1="50" x2="200" y2="100" stroke="#818cf8" stroke-width="1.5" opacity="0.8"/>
+          <line x1="200" y1="50" x2="150" y2="130" stroke="#818cf8" stroke-width="1" opacity="0.7"/>
+          <line x1="200" y1="50" x2="250" y2="130" stroke="#818cf8" stroke-width="1" opacity="0.7"/>
+          <line x1="200" y1="100" x2="130" y2="170" stroke="#34d399" stroke-width="1" opacity="0.7"/>
+          <line x1="200" y1="100" x2="270" y2="170" stroke="#34d399" stroke-width="1" opacity="0.7"/>
+          <line x1="150" y1="130" x2="80"  y2="180" stroke="#fbbf24" stroke-width="1" opacity="0.7"/>
+          <line x1="150" y1="130" x2="170" y2="180" stroke="#34d399" stroke-width="1" opacity="0.7"/>
+          <line x1="250" y1="130" x2="320" y2="180" stroke="#fbbf24" stroke-width="1" opacity="0.7"/>
+          <line x1="250" y1="130" x2="230" y2="180" stroke="#818cf8" stroke-width="1" opacity="0.7"/>
+          <circle cx="200" cy="50"  r="12" fill="#818cf8" opacity="0.95"/>
+          <circle cx="200" cy="100" r="8"  fill="#a5b4fc" opacity="0.9"/>
+          <circle cx="150" cy="130" r="7"  fill="#c4b5fd" opacity="0.9"/>
+          <circle cx="250" cy="130" r="7"  fill="#c4b5fd" opacity="0.9"/>
+          <circle cx="130" cy="170" r="5"  fill="#34d399" opacity="0.9"/>
+          <circle cx="170" cy="180" r="5"  fill="#6ee7b7" opacity="0.9"/>
+          <circle cx="230" cy="180" r="5"  fill="#a5b4fc" opacity="0.9"/>
+          <circle cx="270" cy="170" r="5"  fill="#6ee7b7" opacity="0.9"/>
+          <circle cx="80"  cy="180" r="5"  fill="#fbbf24" opacity="0.9"/>
+          <circle cx="320" cy="180" r="5"  fill="#fcd34d" opacity="0.9"/>
         </svg>
+        </div>
         <div style="position:absolute;bottom:8px;left:12px;font-size:10px;color:rgba(255,255,255,.5)">10 节点 &middot; 14 关联</div>
         <div style="position:absolute;bottom:8px;right:12px;display:flex;gap:4px">
           <span style="background:rgba(255,255,255,.1);color:#fff;padding:2px 7px;border-radius:3px;font-size:10px;cursor:pointer">+</span>
@@ -830,7 +832,7 @@
     });
 
     var activeLink = navContainer.querySelector('a.active');
-    if (activeLink) {
+    if (activeLink && window.innerWidth > 860) {
       activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   }, { rootMargin: '-10% 0px -35% 0px', threshold: 0 });

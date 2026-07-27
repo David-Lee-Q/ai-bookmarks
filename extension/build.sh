@@ -11,10 +11,11 @@ rm -f "$OUTPUT"
 cd "$EXT_DIR"
 zip -r "$OUTPUT" \
   manifest.json \
-  background.html \
-  background.js \
   popup.html \
   popup.js \
+  auth.js \
+  i18n.js \
+  background.js \
   index.html \
   icons/icon16.png \
   icons/icon48.png \
@@ -22,7 +23,8 @@ zip -r "$OUTPUT" \
   -x "*.DS_Store" \
   -x "*.zip" \
   -x "install.html" \
-  -x "build.sh"
+  -x "build.sh" \
+  -x "background.html"
 
 echo "Package created: $OUTPUT"
 ls -lh "$OUTPUT"
