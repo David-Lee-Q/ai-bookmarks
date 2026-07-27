@@ -5,6 +5,7 @@
   "description": "AI-powered bookmark manager — import, classify, search, and visualize your bookmarks",
   "permissions": [
     "storage",
+    "scripting",
     "activeTab",
     "bookmarks",
     "tabs"
@@ -27,7 +28,7 @@
     "128": "icons/icon128.png"
   },
   "background": {
-    "page": "background.html"
+    "service_worker": "background.js"
   },
   "browser_specific_settings": {
     "gecko": {

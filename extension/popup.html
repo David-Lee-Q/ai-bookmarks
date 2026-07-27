@@ -20,15 +20,17 @@
   --transition:.15s ease;
 }
 body {
-  width:380px;
-  max-height:520px;
+  width:400px;
+  max-height:600px;
+  overflow-y:auto;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   background:var(--bg);
   color:var(--text);
   font-size:13px;
   line-height:1.5;
-  overflow-x:hidden;
 }
+
+/* header */
 .header {
   display:flex;
   align-items:center;
@@ -39,42 +41,81 @@ body {
 }
 .header svg{width:20px;height:20px;flex-shrink:0}
 .header-title{font-size:14px;font-weight:700;color:var(--primary)}
-.search-bar{padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border)}
+.header-meta{display:flex;align-items:center;gap:6px;margin-left:auto}
+.header-meta .user-tag{font-size:11px;color:var(--text-secondary);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang-btn,.logout-btn{
+  background:none;border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:3px 8px;
+  font-size:11px;color:var(--text-secondary);cursor:pointer;transition:var(--transition)
+}
+.lang-btn:hover,.logout-btn:hover{color:var(--primary);border-color:var(--primary)}
+
+/* login view */
+.login-view{padding:32px 24px;text-align:center}
+.login-view .logo{margin-bottom:16px}
+.login-view h2{font-size:16px;margin-bottom:6px;color:var(--primary)}
+.login-view .sub{font-size:12px;color:var(--text-secondary);margin-bottom:20px}
+.login-view .field{margin-bottom:12px;text-align:left}
+.login-view .field label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.login-view .field input{
+  width:100%;padding:9px 12px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px;outline:none;transition:var(--transition)
+}
+.login-view .field input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,.1)}
+.pwd-wrap{position:relative}
+.pwd-toggle{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--text-secondary);cursor:pointer;
+  padding:2px;display:flex;align-items:center;justify-content:center;
+  opacity:.6;transition:var(--transition);line-height:1
+}
+.pwd-toggle:hover{opacity:1;color:var(--primary)}
+.pwd-toggle svg{width:18px;height:18px}
+.login-view .btn-login{
+  width:100%;padding:10px;margin-top:4px;
+  background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition)
+}
+.login-view .btn-login:hover{background:var(--primary-hover)}
+.login-view .login-err{color:#ef4444;font-size:12px;margin-top:8px;min-height:18px}
+
+/* main view */
+#mainView{display:none}
+#mainView.visible{display:flex;flex-direction:column;min-height:0}
+.search-bar{padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
 .search-bar input{
-  width:100%;
-  padding:7px 10px;
-  border:1px solid var(--border);
-  border-radius:var(--radius-sm);
-  background:var(--bg);
-  font-size:12px;
-  outline:none;
-  transition:var(--transition)
+  width:100%;padding:7px 10px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);background:var(--bg);
+  font-size:12px;outline:none;transition:var(--transition)
 }
 .search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,.1)}
-.actions{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+.actions{padding:8px 14px;display:flex;gap:8px;background:var(--surface);border-bottom:1px solid var(--border)}
+.actions .act-row{margin-top:4px;display:flex;gap:8px;width:100%}
 .btn{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  padding:6px 10px;
-  border:1px solid var(--border);
-  border-radius:var(--radius-sm);
-  background:var(--bg);
-  color:var(--text);
-  font-size:12px;
-  font-weight:500;
-  cursor:pointer;
-  white-space:nowrap;
-  transition:var(--transition)
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 10px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);background:var(--bg);
+  color:var(--text);font-size:12px;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:var(--transition)
 }
 .btn:hover{background:var(--surface);box-shadow:var(--shadow)}
 .btn svg{width:14px;height:14px;flex-shrink:0}
 .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
 .btn-primary:hover{background:var(--primary-hover)}
+.btn-full{width:100%;justify-content:center}
+
 .status-bar{display:none;padding:6px 14px;font-size:11px;text-align:center;transition:all .2s}
 .status-bar.ok{display:block;background:#d1fae5;color:#065f46;border-bottom:1px solid #a7f3d0}
 .status-bar.err{display:block;background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
-.sniff-banner{padding:10px 14px;background:var(--primary-light);border-bottom:1px solid rgba(79,70,229,.15);display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .15s}
+
+.count-row{display:flex;justify-content:space-between;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:11px;color:var(--text-secondary)}
+
+.sniff-banner{
+  padding:10px 14px;background:var(--primary-light);
+  border-bottom:1px solid rgba(79,70,229,.15);
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  transition:all .15s
+}
 .sniff-banner:hover{background:rgba(79,70,229,.1)}
 .sniff-banner svg{width:16px;height:16px;flex-shrink:0;color:var(--primary)}
 .sniff-banner .sniff-text{flex:1;font-size:12px;color:var(--text)}
@@ -82,15 +123,26 @@ body {
 .sniff-banner.done{background:#d1fae5;border-bottom-color:#a7f3d0}
 .sniff-banner.done svg{color:#065f46}
 .sniff-banner.done .sniff-text strong{color:#065f46}
-.count-row{display:flex;justify-content:space-between;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:11px;color:var(--text-secondary)}
+
+.tabs{display:flex;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--border)}
+.tab{
+  padding:8px 12px;border:none;background:none;
+  color:var(--text-secondary);font-size:12px;font-weight:500;
+  cursor:pointer;border-bottom:2px solid transparent;transition:var(--transition)
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+.bookmark-list{overflow-y:auto;max-height:260px}
+.bookmark-list .group-header{
+  position:sticky;top:0;z-index:1;
+  padding:5px 14px;font-size:11px;font-weight:600;
+  color:var(--primary);background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
 .bookmark-item{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:8px 14px;
-  cursor:pointer;
-  transition:var(--transition);
-  border-bottom:1px solid var(--border)
+  display:flex;align-items:center;gap:8px;padding:8px 14px;
+  cursor:pointer;transition:var(--transition);border-bottom:1px solid var(--border)
 }
 .bookmark-item:hover{background:var(--surface)}
 .bookmark-item img{width:16px;height:16px;border-radius:3px;flex-shrink:0}
@@ -98,28 +150,10 @@ body {
 .bookmark-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bookmark-url{font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bookmark-folder{font-size:10px;color:var(--primary);margin-top:1px}
-.empty-state{
-  text-align:center;
-  padding:40px 20px;
-  color:var(--text-secondary);
-  font-size:13px
-}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-secondary);font-size:13px}
 .empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.3}
+
 .footer{padding:8px 14px;text-align:center;font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border);background:var(--surface)}
-.tabs{display:flex;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--border)}
-.tab{
-  padding:8px 12px;
-  border:none;
-  background:none;
-  color:var(--text-secondary);
-  font-size:12px;
-  font-weight:500;
-  cursor:pointer;
-  border-bottom:2px solid transparent;
-  transition:var(--transition)
-}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -127,60 +161,88 @@ body {
 <div class="header">
   <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
   <span class="header-title">AI Cloud Bookmarks</span>
-</div>
-
-<div class="search-bar">
-  <input type="text" id="searchInput" placeholder="Search bookmarks...">
-</div>
-
-<div class="sniff-banner" id="sniffBanner" title="一键嗅探并导入浏览器全部书签及文件夹结构">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-  <span class="sniff-text">一键嗅探<strong>浏览器全部书签</strong>（含文件夹分组）</span>
-  <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0" id="sniffArrow">&#9654;</span>
-</div>
-
-<div class="status-bar" id="statusBar"></div>
-
-<div class="count-row">
-  <span id="countLabel">书签: 0</span>
-  <span style="color:var(--primary);cursor:pointer" id="btnRefresh">&#x21bb; 刷新</span>
-</div>
-
-<div class="tabs">
-  <button class="tab active" data-tab="all">All</button>
-  <button class="tab" data-tab="recent">Recent</button>
-</div>
-
-<div class="actions">
-  <button class="btn btn-primary" id="btnAdd">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    Add Current
-  </button>
-  <button class="btn" id="btnOpen">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-    Open Full App
-  </button>
-  <button class="btn" id="btnImport">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Import
-  </button>
-</div>
-
-<div class="tabs">
-  <button class="tab active" data-tab="all">All</button>
-  <button class="tab" data-tab="recent">Recent</button>
-</div>
-
-<div class="bookmark-list" id="bookmarkList">
-  <div class="empty-state">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
-    <div>No bookmarks yet</div>
-    <div style="font-size:11px;margin-top:4px">Click "Open Full App" to get started</div>
+  <div class="header-meta" id="headerMeta">
+    <button class="lang-btn" id="btnLang">EN</button>
   </div>
 </div>
 
-<div class="footer">AI Cloud Bookmarks v1.0</div>
+<!-- Login view -->
+<div id="loginView" class="login-view">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" style="width:40px;height:40px"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+  </div>
+  <h2 id="loginTitle">登录</h2>
+  <p class="sub" id="loginSub">登录后书签与Web端保持同步</p>
+  <div class="field">
+    <label id="lblUser">用户名</label>
+    <input type="text" id="loginUser" placeholder="" autocomplete="username">
+  </div>
+  <div class="field">
+    <label id="lblPass">密码</label>
+    <div class="pwd-wrap">
+      <input type="password" id="loginPass" placeholder="" autocomplete="current-password" style="padding-right:36px">
+      <button class="pwd-toggle" id="pwdToggle" type="button" title="显示/隐藏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="eyeOff"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="eyeOn" style="display:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+  <button class="btn-login" id="btnLogin">登录</button>
+  <div class="login-err" id="loginErr"></div>
+  <div style="margin-top:16px">
+    <button class="lang-btn" id="btnLoginSkip" style="font-size:12px;color:var(--text-secondary)">跳过登录，本地保存</button>
+  </div>
+</div>
 
+<!-- Main view -->
+<div id="mainView">
+  <div class="search-bar">
+    <input type="text" id="searchInput">
+  </div>
+
+  <div class="sniff-banner" id="sniffBanner" title="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span class="sniff-text" id="sniffText">一键嗅探<strong>浏览器全部书签</strong>（含文件夹分组）</span>
+    <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0" id="sniffArrow">&#9654;</span>
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+  <div class="count-row">
+    <span id="countLabel"></span>
+    <span>
+      <span style="color:var(--primary);cursor:pointer" id="btnSync" title="">&#x21c4; <span id="syncLabel">同步</span></span>
+      <span style="color:var(--text-secondary);margin:0 4px">|</span>
+      <span style="color:var(--primary);cursor:pointer" id="btnRefresh">&#x21bb; 刷新</span>
+      <span style="color:var(--text-secondary);margin:0 4px">|</span>
+      <span style="color:var(--primary);cursor:pointer;font-size:11px" id="btnSettings">&#x2699; <span id="settingsLabel">设置</span></span>
+    </span>
+  </div>
+
+  <div class="settings-row" id="settingsRow" style="display:none;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--border);font-size:11px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <span id="syncUrlLabelText" style="white-space:nowrap;color:var(--text-secondary)">Web端地址</span>
+      <input type="text" id="syncUrlInput" placeholder="自动检测（留空）" style="flex:1;padding:3px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:11px;background:var(--surface);outline:none">
+      <button id="btnSyncUrlSave" style="padding:2px 6px;border:1px solid var(--primary);border-radius:var(--radius-sm);background:var(--primary);color:#fff;font-size:11px;cursor:pointer">保存</button>
+    </div>
+    <div style="color:var(--text-secondary);font-size:10px;margin-top:2px" id="syncUrlHelpText">设置固定地址后同步始终透传到此地址</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="all">全部</button>
+    <button class="tab" data-tab="recent">最近</button>
+  </div>
+
+  <div class="bookmark-list" id="bookmarkList"></div>
+
+  <div class="footer">
+    <span id="footerUser"></span>
+    <span> &middot; </span>
+    <span style="color:var(--primary);cursor:pointer" id="btnLogoutFoot">退出</span>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="i18n.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>
