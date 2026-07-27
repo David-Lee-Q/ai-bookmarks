@@ -57,6 +57,57 @@
     return merged;
   }
 
+  /* ---- API helpers ---- */
+  async function apiBaseUrl() {
+    var data = await chrome.storage.local.get('aibm_api_url');
+    return data.aibm_api_url || '';
+  }
+
+  async function apiFetch(path, options) {
+    var base = await apiBaseUrl();
+    // If no base configured, API is unreachable (extension has no same-origin)
+    if (!base) throw new Error('API URL not configured');
+    var token = await Auth.getApiToken();
+    var headers = options.headers || {};
+    headers['Content-Type'] = 'application/json';
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    var res = await fetch(base + path, Object.assign({}, options, { headers: headers }));
+    if (!res.ok) {
+      var err = await res.json().catch(function(){ return {}; });
+      throw new Error(err.detail || 'API ' + res.status);
+    }
+    return await res.json();
+  }
+
+  async function pullFromApi() {
+    var data = await apiFetch('/api/data');
+    var fdNameMap = {};
+    (data.folders || []).forEach(function(f) { fdNameMap[f.id] = f.name; });
+    var bookmarks = (data.bookmarks || []).map(function(b) {
+      var nb = { id: b.id, title: b.title, url: b.url, addedAt: b.added_at || Date.now() };
+      if (b.folder_id && fdNameMap[b.folder_id]) nb.folder = fdNameMap[b.folder_id];
+      return nb;
+    });
+    return {ok: true, bookmarks: bookmarks, folders: data.folders || [], viaApi: true};
+  }
+
+  async function pushToApi() {
+    var bms = allBm.map(function(b) { return { id: b.id, url: b.url, title: b.title || '', folder: b.folder || '', folder_id: null, click_count: b.clickCount || 0, added_at: b.addedAt || Date.now() }; });
+    var result = await apiFetch('/api/sync', { method: 'POST', body: JSON.stringify({ bookmarks: bms, folders: [] }) });
+    return {ok: true, count: result.bookmarks ? result.bookmarks.length : 0, viaApi: true};
+  }
+
+  async function tryApiSync() {
+    var token = await Auth.getApiToken();
+    if (!token) return null;
+    try {
+      await apiFetch('/api/health');
+    } catch(e) {
+      return null;
+    }
+    return true;
+  }
+
   /* ---- translation runner ---- */
   function applyTranslations() {
     var t = I18n.t.bind(I18n);
@@ -100,6 +151,10 @@
     if (syncUrlInput) syncUrlInput.placeholder = t('syncUrlPlaceholder');
     var syncUrlHelpText = $('syncUrlHelpText');
     if (syncUrlHelpText) syncUrlHelpText.textContent = t('syncUrlHelp');
+    var apiUrlLabelText = $('apiUrlLabelText');
+    if (apiUrlLabelText) apiUrlLabelText.textContent = t('apiUrlLabel');
+    var apiUrlInput = $('apiUrlInput');
+    if (apiUrlInput) apiUrlInput.placeholder = t('apiUrlPlaceholder');
     btnLogoutFoot.textContent = t('logout');
   }
 
@@ -370,6 +425,8 @@
           parentId: node.parentId || ''
     });
   }
+  }
+  }
 
   /* ---- settings ---- */
   var btnSettings = $('btnSettings');
@@ -383,24 +440,24 @@
   var btnSyncUrlSave = $('btnSyncUrlSave');
   var syncUrlInput = $('syncUrlInput');
   if (btnSyncUrlSave && syncUrlInput) {
-    // Load saved URL
-    getSyncTarget().then(function(url) {
-      syncUrlInput.value = url || '';
-    });
+    getSyncTarget().then(function(url) { syncUrlInput.value = url || ''; });
     btnSyncUrlSave.addEventListener('click', async function() {
       var url = syncUrlInput.value.trim();
       await setSyncTarget(url);
-      if (url) {
-        status(url + ' saved', false);
-      } else {
-        status('Auto-detect mode', false);
-      }
+      status(url ? url + ' saved' : 'Auto-detect mode', false);
     });
   }
-      if (node.children) {
-        walkTree(node.children, out);
-      }
-    }
+
+  var btnApiUrlSave = $('btnApiUrlSave');
+  var apiUrlInput = $('apiUrlInput');
+  if (btnApiUrlSave && apiUrlInput) {
+    Auth.getApiBaseUrl().then(function(url) { apiUrlInput.value = url || ''; });
+    btnApiUrlSave.addEventListener('click', async function() {
+      var url = apiUrlInput.value.trim();
+      await Auth.setApiBaseUrl(url);
+      localStorage.setItem('bm_api_url', url);
+      status('API: ' + (url || '同源自动'), false);
+    });
   }
 
   /* ---- find web app tab ---- */
@@ -696,23 +753,36 @@
 
     allBm = loadBookmarks();
 
-    // Auto-pull from web app if logged in
+    // Auto-pull from API if logged in
     if (auth && auth.key !== 'guest') {
+      var apiOk = false;
       try {
-        var web = await pullFromWeb();
-        if (web && web.bookmarks && web.bookmarks.length) {
-          allBm = mergeBookmarks(allBm, web.bookmarks);
+        var apiPull = await pullFromApi();
+        if (apiPull && apiPull.bookmarks) {
+          allBm = mergeBookmarks(allBm, apiPull.bookmarks);
           saveBookmarks(allBm);
-          status(I18n.t('syncDone'), false);
+          status(I18n.t('apiSynced'), false);
+          apiOk = true;
         }
-      } catch(e) {
-        // Web tab not open or no session — that's ok
-        var msg = String(e);
-        if (msg === 'web_tab_not_found') {
-          // Silent — user may open web app later
-        } else if (msg.indexOf('no_user:') === 0) {
-          var existing = msg.split(':')[1];
-          status('Web端已有用户 [' + existing + '] — 请用相同用户名登录', false);
+      } catch(e) { /* API offline, fall through */ }
+
+      if (!apiOk) {
+        // Fallback: legacy localStorage injection
+        try {
+          var web = await pullFromWeb();
+          if (web && web.bookmarks && web.bookmarks.length) {
+            allBm = mergeBookmarks(allBm, web.bookmarks);
+            saveBookmarks(allBm);
+            status(I18n.t('syncDone'), false);
+          }
+        } catch(e) {
+          var msg = String(e);
+          if (msg === 'web_tab_not_found') {
+            // Silent
+          } else if (msg.indexOf('no_user:') === 0) {
+            var existing = msg.split(':')[1];
+            status('Web端已有用户 [' + existing + '] — 请用相同用户名登录', false);
+          }
         }
       }
     }
@@ -821,26 +891,51 @@
         return;
       }
       status(I18n.t('syncing'), false);
+      var apiOk = false;
       try {
-        var web = await pullFromWeb();
-        if (web && web.bookmarks) {
-          allBm = mergeBookmarks(allBm, web.bookmarks);
+        // API sync: pull + push in one call
+        var bms = allBm.map(function(b) { return { id: b.id, url: b.url, title: b.title || '', folder: b.folder || '', folder_id: null, click_count: b.clickCount || 0, added_at: b.addedAt || Date.now() }; });
+        var result = await apiFetch('/api/sync', { method: 'POST', body: JSON.stringify({ bookmarks: bms, folders: [] }) });
+        if (result && result.bookmarks) {
+          var fdNameMap = {};
+          (result.folders || []).forEach(function(f) { fdNameMap[f.id] = f.name; });
+          allBm = result.bookmarks.map(function(b) {
+            var nb = { id: b.id, title: b.title, url: b.url, addedAt: b.added_at || Date.now() };
+            if (b.folder_id && fdNameMap[b.folder_id]) nb.folder = fdNameMap[b.folder_id];
+            return nb;
+          });
           saveBookmarks(allBm);
+          updateView();
+          status(I18n.t('apiSynced'), false);
+          apiOk = true;
         }
-        var pushR = await pushToWeb();
-        updateView();
-        status(I18n.t('syncDone'), false);
       } catch(e) {
-        var msg = String(e);
-        if (msg === 'web_tab_not_found') {
-          status('请先在浏览器中打开Web应用页面', true);
-        } else if (msg.indexOf('no_user:') === 0) {
-          var existing = msg.split(':')[1];
-          status('Web端已有用户 [' + existing + ']，请用相同用户名 [' + (auth ? auth.username : '') + '] 在Web端登录一次', true);
-        } else if (msg === 'no_user') {
-          status('请在Web端用 [' + (auth ? auth.username : '') + '] 先注册/登录一次', true);
-        } else {
-          status('Sync failed: ' + msg, true);
+        console.warn('API sync failed:', e.message);
+      }
+
+      if (!apiOk) {
+        // Fallback: legacy localStorage injection
+        try {
+          var web = await pullFromWeb();
+          if (web && web.bookmarks) {
+            allBm = mergeBookmarks(allBm, web.bookmarks);
+            saveBookmarks(allBm);
+          }
+          var pushR = await pushToWeb();
+          updateView();
+          status(I18n.t('syncDone'), false);
+        } catch(e) {
+          var msg = String(e);
+          if (msg === 'web_tab_not_found') {
+            status('请先在浏览器中打开Web应用页面', true);
+          } else if (msg.indexOf('no_user:') === 0) {
+            var existing = msg.split(':')[1];
+            status('Web端已有用户 [' + existing + ']，请用相同用户名 [' + (auth ? auth.username : '') + '] 在Web端登录一次', true);
+          } else if (msg === 'no_user') {
+            status('请在Web端用 [' + (auth ? auth.username : '') + '] 先注册/登录一次', true);
+          } else {
+            status('Sync failed: ' + msg, true);
+          }
         }
       }
     });

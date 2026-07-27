@@ -38,6 +38,11 @@ var I18n = {
       syncUrlLabel: 'Web端地址',
       syncUrlPlaceholder: '自动检测（留空）',
       syncUrlHelp: '设置固定地址后同步始终透传到此地址',
+      apiUrlLabel: 'API地址',
+      apiUrlPlaceholder: 'http://localhost:3001',
+      apiUrlHelp: '后端API地址 (默认3001端口) 和前端Web地址',
+      apiSynced: '已通过API同步',
+      apiOffline: 'API离线，使用本地同步',
       settings: '设置',
     },
     en: {
@@ -75,6 +80,11 @@ var I18n = {
       syncUrlLabel: 'Web URL',
       syncUrlPlaceholder: 'Auto-detect (leave blank)',
       syncUrlHelp: 'When set, sync always targets this fixed URL',
+      apiUrlLabel: 'API URL',
+      apiUrlPlaceholder: 'http://localhost:3001',
+      apiUrlHelp: 'Backend API URL (default port 3001)',
+      apiSynced: 'Synced via API',
+      apiOffline: 'API offline, using local sync',
       settings: 'Settings',
     }
   },
