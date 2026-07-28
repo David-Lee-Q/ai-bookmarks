@@ -1,12 +1,10 @@
 import hashlib
 import os
 import time
-import json
 import sqlite3
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,32 +30,13 @@ def get_db() -> sqlite3.Connection:
 
 def init_db():
     db = get_db()
-    db.executescript("""
+    db.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id         TEXT PRIMARY KEY,
             username   TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
             created_at INTEGER NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS folders (
-            id         TEXT PRIMARY KEY,
-            user_id    TEXT NOT NULL REFERENCES users(id),
-            name       TEXT NOT NULL,
-            parent_id  TEXT,
-            color      TEXT DEFAULT '',
-            created_at INTEGER NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS bookmarks (
-            id         TEXT PRIMARY KEY,
-            user_id    TEXT NOT NULL REFERENCES users(id),
-            url        TEXT NOT NULL,
-            title      TEXT DEFAULT '',
-            folder_id  TEXT,
-            click_count INTEGER DEFAULT 0,
-            added_at   INTEGER NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON bookmarks(user_id);
-        CREATE INDEX IF NOT EXISTS idx_folders_user ON folders(user_id);
+        )
     """)
     db.commit()
     db.close()
@@ -84,7 +63,7 @@ async def lifespan(app: FastAPI):
     init_db()
     yield
 
-app = FastAPI(title="AI Cloud Bookmarks API", lifespan=lifespan)
+app = FastAPI(title="AI Cloud Bookmarks Auth", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -98,30 +77,6 @@ app.add_middleware(
 class AuthRequest(BaseModel):
     username: str
     password: str
-
-class SyncBookmark(BaseModel):
-    id: str
-    url: str
-    title: str = ""
-    folder_id: Optional[str] = None
-    folder: str = ""       # extension-side folder name
-    click_count: int = 0
-    added_at: int = 0
-
-class SyncFolder(BaseModel):
-    id: str
-    name: str
-    parent_id: Optional[str] = None
-    color: str = ""
-    created_at: int = 0
-
-class SyncRequest(BaseModel):
-    bookmarks: list[SyncBookmark] = []
-    folders: list[SyncFolder] = []
-
-class SyncResponse(BaseModel):
-    bookmarks: list[dict]
-    folders: list[dict]
 
 class TokenResponse(BaseModel):
     token: str
@@ -185,79 +140,8 @@ def login(req: AuthRequest):
     finally:
         db.close()
 
-@app.post("/api/sync", response_model=SyncResponse)
-def sync(req: SyncRequest, request: Request):
-    uid = get_user_id(request)
-    db = get_db()
-    try:
-        # --- folders ---
-        existing_folders = {
-            r["id"]: dict(r) for r in
-            db.execute("SELECT id, name, parent_id, color, created_at FROM folders WHERE user_id=?", (uid,)).fetchall()
-        }
-        req_folder_names = {f.name: f for f in req.folders if f.name}
-
-        # Merge folders: add new, skip duplicates by name
-        for f in req.folders:
-            if f.id in existing_folders:
-                continue
-            # Check if folder with same name exists
-            dup = db.execute("SELECT id FROM folders WHERE user_id=? AND name=?", (uid, f.name)).fetchone()
-            if dup:
-                continue
-            fid = f.id or gen_id()
-            db.execute("INSERT INTO folders (id, user_id, name, parent_id, color, created_at) VALUES (?,?,?,?,?,?)",
-                       (fid, uid, f.name, f.parent_id, f.color, f.created_at or int(time.time()*1000)))
-            existing_folders[fid] = {"id": fid, "name": f.name, "parent_id": f.parent_id,
-                                      "color": f.color, "created_at": f.created_at}
-
-        # --- bookmarks ---
-        existing_urls = set()
-        for r in db.execute("SELECT url FROM bookmarks WHERE user_id=?", (uid,)).fetchall():
-            existing_urls.add(r["url"])
-
-        # Build folder name→id map for extension bookmarks
-        fd_name_map = {r["name"]: r["id"] for r in existing_folders.values()}
-
-        for b in req.bookmarks:
-            if b.url in existing_urls:
-                continue
-            fid = b.folder_id
-            if not fid and b.folder and b.folder in fd_name_map:
-                fid = fd_name_map[b.folder]
-            bid = b.id or gen_id()
-            db.execute("INSERT INTO bookmarks (id, user_id, url, title, folder_id, click_count, added_at) VALUES (?,?,?,?,?,?,?)",
-                       (bid, uid, b.url, b.title, fid, b.click_count, b.added_at or int(time.time()*1000)))
-            existing_urls.add(b.url)
-
-        db.commit()
-
-        # Return merged result
-        all_folders = [dict(r) for r in
-                       db.execute("SELECT id, name, parent_id, color, created_at FROM folders WHERE user_id=?", (uid,)).fetchall()]
-        all_bm = [dict(r) for r in
-                  db.execute("SELECT id, url, title, folder_id, click_count, added_at FROM bookmarks WHERE user_id=?", (uid,)).fetchall()]
-
-        return {"bookmarks": all_bm, "folders": all_folders}
-    finally:
-        db.close()
-
-@app.get("/api/data")
-def get_data(request: Request):
-    uid = get_user_id(request)
-    db = get_db()
-    try:
-        folders = [dict(r) for r in
-                   db.execute("SELECT id, name, parent_id, color, created_at FROM folders WHERE user_id=?", (uid,)).fetchall()]
-        bookmarks = [dict(r) for r in
-                     db.execute("SELECT id, url, title, folder_id, click_count, added_at FROM bookmarks WHERE user_id=?", (uid,)).fetchall()]
-        return {"bookmarks": bookmarks, "folders": folders}
-    finally:
-        db.close()
-
 # Serve static frontend files (must be after all API routes)
-import os as _os
-_STATIC = _os.environ.get("STATIC_DIR", "/workspace")
+_STATIC = os.environ.get("STATIC_DIR", "/workspace")
 app.mount("/", StaticFiles(directory=_STATIC, html=True), name="static")
 
 if __name__ == "__main__":

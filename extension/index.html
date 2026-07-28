@@ -835,54 +835,18 @@ const Auth = {
 
     const users = this._getUsers();
     const hash = await this._hash(password);
-    let apiUser = null;
 
-    // Try API first — auto-migrate existing local users
-    try {
-      if (this._mode === 'register') {
-        apiUser = await ApiService.register(username, password);
-      } else {
-        apiUser = await ApiService.login(username, password);
-      }
-    } catch(e) {
-      // Login failed: maybe user not in API yet, try auto-register if locally valid
-      if (this._mode === 'login') {
-        const user = users.find(u => u.username === username);
-        if (user && user.passwordHash === hash) {
-          try {
-            apiUser = await ApiService.register(username, password);
-          } catch(e2) { /* still offline, fall through */ }
-        }
-      }
-    }
-
-    // Ensure local user entry exists for offline fallback
-    if (apiUser) {
-      let localUser = users.find(u => u.username === username);
-      if (!localUser) {
-        localUser = { id: apiUser.user_id, username, passwordHash: hash, createdAt: Date.now() };
-        users.push(localUser);
-      }
-      this._saveUsers(users);
-      this._setSession(localUser);
-      App.onLogin(localUser);
-      return;
-    }
-
-    // Offline fallback
-    if (this._mode === 'register') {
-      if (users.some(u => u.username === username)) { errEl.textContent = '用户名已存在'; return; }
-      const user = { id: 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2), username, passwordHash: hash, createdAt: Date.now() };
+    let user = users.find(u => u.username === username);
+    if (!user) {
+      user = { id: 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2), username, passwordHash: hash, createdAt: Date.now() };
       users.push(user);
       this._saveUsers(users);
-      this._setSession(user);
-      App.onLogin(user);
-    } else {
-      const user = users.find(u => u.username === username);
-      if (!user || user.passwordHash !== hash) { errEl.textContent = '用户名或密码错误'; return; }
-      this._setSession(user);
-      App.onLogin(user);
+    } else if (user.passwordHash !== hash) {
+      errEl.textContent = '用户名或密码错误';
+      return;
     }
+    this._setSession(user);
+    App.onLogin(user);
   },
 
   toggleMode() {
@@ -896,7 +860,6 @@ const Auth = {
   },
 
   logout() {
-    ApiService.logout();
     localStorage.removeItem('bm_session');
     location.reload();
   }
@@ -1253,14 +1216,50 @@ const Store = {
 
   _updateOrigBackup() {
     this._dedupFolders();
-    const foldersJson = localStorage.getItem(this._folderKey) || '[]';
-    if (foldersJson.length > 4) {
-      localStorage.setItem('bm_data_' + this._userId + '_orig_folders', foldersJson);
+    let folders = JSON.parse(localStorage.getItem(this._folderKey) || '[]');
+    folders = folders.filter(f => !f.id || !f.id.startsWith('ai_'));
+    if (folders.length > 0) {
+      localStorage.setItem('bm_data_' + this._userId + '_orig_folders', JSON.stringify(folders));
+    } else {
+      localStorage.removeItem('bm_data_' + this._userId + '_orig_folders');
     }
     const bms = this.getBookmarks();
+    const folderIds = new Set(folders.map(f => f.id));
     const map = {};
-    bms.forEach(bm => { if (bm.folderId) map[bm.id] = bm.folderId; });
+    bms.forEach(bm => {
+      if (bm.folderId && folderIds.has(bm.folderId)) {
+        map[bm.id] = bm.folderId;
+      }
+    });
     localStorage.setItem('bm_data_' + this._userId + '_orig_bm_map', JSON.stringify(map));
+  },
+
+  _cleanOrigBackup() {
+    const origFd = localStorage.getItem('bm_data_' + this._userId + '_orig_folders');
+    if (!origFd || origFd.length < 5) return;
+    try {
+      const folders = JSON.parse(origFd);
+      if (!Array.isArray(folders)) { localStorage.removeItem('bm_data_' + this._userId + '_orig_folders'); return; }
+      const clean = folders.filter(f => !f.id || !f.id.startsWith('ai_'));
+      if (clean.length < folders.length) {
+        localStorage.setItem('bm_data_' + this._userId + '_orig_folders', JSON.stringify(clean));
+      }
+    } catch(e) {
+      localStorage.removeItem('bm_data_' + this._userId + '_orig_folders');
+    }
+    const mapStr = localStorage.getItem('bm_data_' + this._userId + '_orig_bm_map');
+    if (!mapStr || mapStr.length < 5) return;
+    try {
+      const folders = JSON.parse(localStorage.getItem('bm_data_' + this._userId + '_orig_folders') || '[]');
+      const folderIds = new Set(folders.map(f => f.id));
+      const map = JSON.parse(mapStr);
+      for (const [bmId, fid] of Object.entries(map)) {
+        if (!folderIds.has(fid)) delete map[bmId];
+      }
+      localStorage.setItem('bm_data_' + this._userId + '_orig_bm_map', JSON.stringify(map));
+    } catch(e) {
+      localStorage.removeItem('bm_data_' + this._userId + '_orig_bm_map');
+    }
   },
 
   restoreOriginal() {
@@ -1300,46 +1299,6 @@ const Store = {
   _clearOriginal() {
     localStorage.removeItem('bm_data_' + this._userId + '_orig_folders');
     localStorage.removeItem('bm_data_' + this._userId + '_orig_bm_map');
-  },
-
-  // --- API sync ---
-  async _syncToApi() {
-    if (!ApiService.isOnline() && !ApiService._token) return null;
-    try {
-      const bms = this.getBookmarks();
-      const fds = this.getFolders();
-      const result = await ApiService.sync(bms, fds);
-      if (result && result.bookmarks) {
-        const mergedBms = result.bookmarks.map(b => ({
-          id: b.id, url: b.url, title: b.title || '',
-          folderId: b.folder_id || null,
-          clickCount: b.click_count || 0,
-          isAlive: null, lastChecked: null,
-          createdAt: b.added_at, updatedAt: Date.now()
-        }));
-        this._saveBookmarks(mergedBms);
-      }
-      if (result && result.folders) {
-        const mergedFds = result.folders.map(f => ({
-          id: f.id, name: f.name,
-          parentId: f.parent_id || null,
-          color: f.color || '',
-          createdAt: f.created_at
-        }));
-        this._saveFolders(mergedFds);
-      }
-      ApiService._online = true;
-      return result;
-    } catch(e) {
-      console.warn('API sync failed:', e.message);
-      ApiService._online = false;
-      return null;
-    }
-  },
-
-  _debounceSync() {
-    if (this._syncTimer) clearTimeout(this._syncTimer);
-    this._syncTimer = setTimeout(() => this._syncToApi(), 2000);
   }
 };
 
@@ -1736,28 +1695,12 @@ const App = {
     document.getElementById('userMenu').style.display = 'flex';
     document.getElementById('userName').textContent = session.username;
     this.state.groupingMode = Store.getGroupingMode();
-    if (this.state.groupingMode === 'original' && Store.hasOriginalBackup()) {
-      Store.restoreOriginal();
-    }
+    Store._cleanOrigBackup();
     this.state.bookmarks = Store.getBookmarks();
     this.state.folders = Store.getFolders();
     this.render();
     this._bindGlobalKeys();
     this._initCardPreview();
-    Promise.resolve().then(async () => {
-      if (ApiService.restoreSession() || ApiService._token) {
-        try { await ApiService.getData(); } catch(e) { /* offline */ }
-        if (ApiService._online) {
-          const localBms = Store.getBookmarks().length;
-          await Store._syncToApi();
-          if (Store.getBookmarks().length !== localBms) {
-            this.state.bookmarks = Store.getBookmarks();
-            this.state.folders = Store.getFolders();
-            this.render();
-          }
-        }
-      }
-    });
   },
 
   _showAuth() {
@@ -1776,20 +1719,6 @@ const App = {
     this.state.groupingMode = Store.getGroupingMode();
     this.render();
     this._bindGlobalKeys();
-    Promise.resolve().then(async () => {
-      if (ApiService.restoreSession() || ApiService._token) {
-        try { await ApiService.getData(); } catch(e) { /* offline */ }
-        if (ApiService._online) {
-          const localBms = Store.getBookmarks().length;
-          await Store._syncToApi();
-          if (Store.getBookmarks().length !== localBms) {
-            this.state.bookmarks = Store.getBookmarks();
-            this.state.folders = Store.getFolders();
-            this.render();
-          }
-        }
-      }
-    });
   },
 
   _bindGlobalKeys() {
@@ -2871,6 +2800,10 @@ const App = {
         if (parsed.bookmarks.length === 0) {
           this.notify('未在文件中找到有效书签', 'error');
           return;
+        }
+        if (this.state.groupingMode === 'ai') {
+          Store.restoreOriginal();
+          this.state.groupingMode = 'original';
         }
         const result = Store.importData(parsed.bookmarks, parsed.folders);
         Store._updateOrigBackup();
