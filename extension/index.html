@@ -1714,11 +1714,29 @@ const App = {
     document.getElementById('appMain').style.display = 'flex';
     document.getElementById('userMenu').style.display = 'flex';
     document.getElementById('userName').textContent = user.username;
+    this._ensureToken(user);
     this.state.bookmarks = Store.getBookmarks();
     this.state.folders = Store.getFolders();
     this.state.groupingMode = Store.getGroupingMode();
     this.render();
     this._bindGlobalKeys();
+    this._startupSync();
+  },
+
+  _ensureToken(user) {
+    var self = this;
+    var token = localStorage.getItem('bm_api_token');
+    if (token) {
+      ApiService.setToken(token);
+      return;
+    }
+    if (user.passwordHash) {
+      ApiService.login(user.username, user.passwordHash).then(function(d) {
+        ApiService.setToken(d.token);
+        localStorage.setItem('bm_api_token', d.token);
+        self._startupSync();
+      }).catch(function() {});
+    }
   },
 
   _bindGlobalKeys() {
@@ -1737,6 +1755,101 @@ const App = {
   refreshData() {
     this.state.bookmarks = Store.getBookmarks();
     this.state.folders = Store.getFolders();
+    this._debounceSync();
+  },
+
+  _syncTimer: null,
+  _syncing: false,
+
+  _apiToBookmark(b) {
+    return {
+      id: b.id, url: b.url, title: b.title || '',
+      folderId: b.folder_id || null, folder: b.folder || '',
+      clickCount: b.click_count || 0, createdAt: b.added_at || 0, updatedAt: b.updated_at || 0,
+      isAlive: null, lastChecked: null, description: '', tags: [], favicon: ''
+    };
+  },
+
+  _apiToFolder(f) {
+    return {
+      id: f.id, name: f.name, parentId: f.parent_id || null,
+      color: f.color || '', createdAt: f.created_at || 0, updatedAt: f.updated_at || 0
+    };
+  },
+
+  _mergeWithServer(serverData) {
+    var self = this;
+    var localBms = self.state.bookmarks;
+    var localFds = self.state.folders;
+    var serverBms = serverData.bookmarks || [];
+    var serverFds = serverData.folders || [];
+    var bmMap = {};
+    localBms.forEach(function(b) { bmMap[b.id] = b; });
+    serverBms.forEach(function(s) {
+      var lb = bmMap[s.id];
+      if (lb) {
+        bmMap[s.id] = s.updated_at > lb.updatedAt ? self._apiToBookmark(s) : lb;
+      } else {
+        bmMap[s.id] = self._apiToBookmark(s);
+      }
+    });
+    var fdMap = {};
+    localFds.forEach(function(f) { fdMap[f.id] = f; });
+    serverFds.forEach(function(s) {
+      var lf = fdMap[s.id];
+      if (lf) {
+        fdMap[s.id] = s.updated_at > lf.updatedAt ? self._apiToFolder(s) : lf;
+      } else {
+        fdMap[s.id] = self._apiToFolder(s);
+      }
+    });
+    Store._saveBookmarks(Object.values(bmMap));
+    Store._saveFolders(Object.values(fdMap));
+    this.state.bookmarks = Object.values(bmMap);
+    this.state.folders = Object.values(fdMap);
+  },
+
+  _applyApiData(api) {
+    var folders = (api.folders || []).map(this._apiToFolder.bind(this));
+    var bookmarks = (api.bookmarks || []).map(this._apiToBookmark.bind(this));
+    Store._saveFolders(folders);
+    Store._saveBookmarks(bookmarks);
+    this.state.bookmarks = bookmarks;
+    this.state.folders = folders;
+  },
+
+  _debounceSync() {
+    if (this._syncTimer) clearTimeout(this._syncTimer);
+    this._syncTimer = setTimeout(() => this._syncToApi(), 1500);
+  },
+
+  _syncToApi() {
+    if (!ApiService._token || this._syncing) return;
+    this._syncing = true;
+    var self = this;
+    ApiService.sync(self.state.bookmarks, self.state.folders).then(function(result) {
+      if (result) self._applyApiData(result);
+    }).catch(function() {}).finally(function() {
+      self._syncing = false;
+    });
+  },
+
+  _startupSync() {
+    if (!ApiService._token) return;
+    if (this._syncing) return;
+    this._syncing = true;
+    var self = this;
+    ApiService.getData().then(function(serverData) {
+      if (serverData && (serverData.bookmarks.length > 0 || serverData.folders.length > 0)) {
+        self._mergeWithServer(serverData);
+      }
+      return ApiService.sync(self.state.bookmarks, self.state.folders);
+    }).then(function(result) {
+      if (result) self._applyApiData(result);
+      self.render();
+    }).catch(function() {}).finally(function() {
+      self._syncing = false;
+    });
   },
 
   toggleGrouping(mode) {

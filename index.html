@@ -577,6 +577,8 @@ input,textarea,select{font-family:inherit;font-size:inherit}
 .theme-switcher{display:flex;align-items:center}
 .theme-switcher .btn{display:flex;align-items:center;justify-content:center;padding:5px}
 .user-menu .username{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.user-menu .username{display:none}.user-menu{gap:4px;padding-left:6px}}
+@media(max-width:640px){.header-actions{flex-wrap:nowrap!important}.header-actions>button[onclick*="toggleBloodline"],.header-actions>a[href*="extension"]{display:none!important}}
 
 .graph-overlay{position:fixed;inset:0;background:rgba(248,249,250,.97);z-index:300;display:none;flex-direction:column}
 .graph-overlay.open{display:flex}
@@ -636,6 +638,14 @@ input,textarea,select{font-family:inherit;font-size:inherit}
         <button class="btn" onclick="App.toggleBloodline()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 12a9 9 0 0118 0"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
           <span class="btn-label">链接血缘</span>
+        </button>
+        <button class="btn" id="btnBackup" onclick="App.manualBackup()" title="备份到云端">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 116.75-9h1.75a4.5 4.5 0 010 9z"/></svg>
+          <span class="btn-label">备份</span>
+        </button>
+        <button class="btn" id="btnSync" onclick="App.manualSync()" title="从云端同步">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg>
+          <span class="btn-label">同步</span>
         </button>
         <a class="btn" href="/extension/install.html" target="_blank" title="安装浏览器扩展 (Chrome / Firefox / Edge)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
@@ -818,9 +828,9 @@ const Auth = {
 
   _saveUsers(users) { localStorage.setItem('bm_users', JSON.stringify(users)); },
 
-  _setSession(user) {
+  _setSession(user, token) {
     localStorage.setItem('bm_session', JSON.stringify({
-      userId: user.id, username: user.username, loginTime: Date.now()
+      userId: user.id, username: user.username, loginTime: Date.now(), token: token || null
     }));
   },
 
@@ -861,7 +871,7 @@ const Auth = {
           users.push(localUser);
         }
         this._saveUsers(users);
-        this._setSession(localUser);
+        this._setSession(localUser, apiUser ? apiUser.token : null);
         App.onLogin(localUser);
         return;
       }
@@ -879,8 +889,8 @@ const Auth = {
       errEl.textContent = '用户名或密码错误';
       return;
     }
-    this._setSession(user);
-    App.onLogin(user);
+        this._setSession(user, null);
+        App.onLogin(user);
   },
 
   toggleMode() {
@@ -949,21 +959,23 @@ const ApiService = {
   _token: null,
   _userId: null,
 
-  _headers() {
-    return { 'Content-Type': 'application/json' };
+  _headers(auth) {
+    var h = { 'Content-Type': 'application/json' };
+    if (auth && this._token) h['Authorization'] = 'Bearer ' + this._token;
+    return h;
   },
 
   async _fetch(path, opts) {
-    const res = await fetch(path, opts);
+    var res = await fetch(path, opts);
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
+      var err = await res.json().catch(() => ({}));
       throw new Error(err.detail || res.statusText);
     }
     return await res.json();
   },
 
   async register(username, password) {
-    const data = await this._fetch('/api/auth/register', {
+    var data = await this._fetch('/api/auth/register', {
       method: 'POST', headers: this._headers(),
       body: JSON.stringify({ username, password })
     });
@@ -973,13 +985,42 @@ const ApiService = {
   },
 
   async login(username, password) {
-    const data = await this._fetch('/api/auth/login', {
+    var data = await this._fetch('/api/auth/login', {
       method: 'POST', headers: this._headers(),
       body: JSON.stringify({ username, password })
     });
     this._token = data.token;
     this._userId = data.user_id;
     return data;
+  },
+
+  setToken(token) { this._token = token; },
+
+  async sync(bookmarks, folders) {
+    var bmPayload = bookmarks.map(function(b) {
+      return {
+        id: b.id, url: b.url, title: b.title || '',
+        folder_id: b.folderId || null,
+        folder: '', click_count: b.clickCount || 0,
+        added_at: b.createdAt || 0, updated_at: b.updatedAt || 0
+      };
+    });
+    var fdPayload = folders.map(function(f) {
+      return {
+        id: f.id, name: f.name, parent_id: f.parentId || null,
+        color: f.color || '', created_at: f.createdAt || 0, updated_at: f.updatedAt || 0
+      };
+    });
+    return await this._fetch('/api/sync', {
+      method: 'POST', headers: this._headers(true),
+      body: JSON.stringify({ bookmarks: bmPayload, folders: fdPayload })
+    });
+  },
+
+  async getData() {
+    return await this._fetch('/api/data', {
+      method: 'GET', headers: this._headers(true)
+    });
   },
 
   logout() {
@@ -1108,7 +1149,7 @@ const Store = {
     const list = this.getFolders();
     const idx = list.findIndex(f => f.id === id);
     if (idx === -1) return null;
-    list[idx] = { ...list[idx], ...data };
+    list[idx] = { ...list[idx], ...data, updatedAt: Date.now() };
     this._saveFolders(list);
     return list[idx];
   },
@@ -1667,6 +1708,9 @@ const App = {
     document.getElementById('appMain').style.display = 'flex';
     document.getElementById('userMenu').style.display = 'flex';
     document.getElementById('userName').textContent = session.username;
+    if (session.token) {
+      ApiService.setToken(session.token);
+    }
     this.state.groupingMode = Store.getGroupingMode();
     Store._cleanOrigBackup();
     this.state.bookmarks = Store.getBookmarks();
@@ -1674,6 +1718,8 @@ const App = {
     this.render();
     this._bindGlobalKeys();
     this._initCardPreview();
+    this._bindBeforeUnload();
+    this._startupSync();
   },
 
   _showAuth() {
@@ -1687,11 +1733,33 @@ const App = {
     document.getElementById('appMain').style.display = 'flex';
     document.getElementById('userMenu').style.display = 'flex';
     document.getElementById('userName').textContent = user.username;
+    var session = Auth.getSession();
+    if (session && session.token) {
+      ApiService.setToken(session.token);
+    } else if (user.passwordHash) {
+      this._tryGetToken(user.username, user.passwordHash);
+    }
     this.state.bookmarks = Store.getBookmarks();
     this.state.folders = Store.getFolders();
     this.state.groupingMode = Store.getGroupingMode();
     this.render();
     this._bindGlobalKeys();
+    this._bindBeforeUnload();
+    this._startupSync();
+  },
+
+  _tryGetToken(username, passwordHash) {
+    var self = this;
+    Promise.race([
+      ApiService.login(username, passwordHash),
+      ApiService.register(username, passwordHash)
+    ]).then(function(d) {
+      ApiService.setToken(d.token);
+      Auth._setSession({ id: d.user_id, username: username }, d.token);
+      localStorage.setItem('bm_session', JSON.stringify({ userId: d.user_id, username: username, loginTime: Date.now(), token: d.token }));
+    }).catch(function() {
+      // API 不可用，静默处理
+    });
   },
 
   _bindGlobalKeys() {
@@ -1707,9 +1775,270 @@ const App = {
     });
   },
 
+  _syncTimer: null,
+  _syncing: false,
+
+  _apiToBookmark(b) {
+    return {
+      id: b.id, url: b.url, title: b.title || '',
+      folderId: b.folder_id || null, folder: b.folder || '',
+      clickCount: b.click_count || 0, createdAt: b.added_at || 0, updatedAt: b.updated_at || 0,
+      isAlive: null, lastChecked: null, description: '', tags: [], favicon: ''
+    };
+  },
+
+  _apiToFolder(f) {
+    return {
+      id: f.id, name: f.name, parentId: f.parent_id || null,
+      color: f.color || '', createdAt: f.created_at || 0, updatedAt: f.updated_at || 0
+    };
+  },
+
+  _mergeWithServer(serverData) {
+    var self = this;
+    var localBms = self.state.bookmarks;
+    var localFds = self.state.folders;
+    var serverBms = serverData.bookmarks || [];
+    var serverFds = serverData.folders || [];
+
+    var bmMap = {};
+    localBms.forEach(function(b) { bmMap[b.id] = b; });
+    serverBms.forEach(function(s) {
+      var lb = bmMap[s.id];
+      if (lb) {
+        bmMap[s.id] = s.updated_at > lb.updatedAt ? self._apiToBookmark(s) : lb;
+      } else {
+        bmMap[s.id] = self._apiToBookmark(s);
+      }
+    });
+
+    var fdMap = {};
+    localFds.forEach(function(f) { fdMap[f.id] = f; });
+    serverFds.forEach(function(s) {
+      var lf = fdMap[s.id];
+      if (lf) {
+        fdMap[s.id] = s.updated_at > lf.updatedAt ? self._apiToFolder(s) : lf;
+      } else {
+        fdMap[s.id] = self._apiToFolder(s);
+      }
+    });
+
+    var mergedBms = Object.values(bmMap);
+    var mergedFds = Object.values(fdMap);
+    Store._saveBookmarks(mergedBms);
+    Store._saveFolders(mergedFds);
+    self.state.bookmarks = mergedBms;
+    self.state.folders = mergedFds;
+  },
+
+  _applyApiData(api) {
+    var folders = (api.folders || []).map(this._apiToFolder.bind(this));
+    var bookmarks = (api.bookmarks || []).map(this._apiToBookmark.bind(this));
+    Store._saveFolders(folders);
+    Store._saveBookmarks(bookmarks);
+    this.state.bookmarks = bookmarks;
+    this.state.folders = folders;
+    this.render();
+  },
+
+  _debounceSync() {
+    if (this._syncTimer) clearTimeout(this._syncTimer);
+    this._syncTimer = setTimeout(() => this._syncToApi(), 1500);
+  },
+
+  async _syncToApi() {
+    if (!ApiService._token || this._syncing) return;
+    this._syncing = true;
+    try {
+      var result = await ApiService.sync(this.state.bookmarks, this.state.folders);
+      if (result) this._applyApiData(result);
+    } catch(e) {
+      App.notify('同步失败: ' + e.message, 'warning');
+    }
+    this._syncing = false;
+  },
+
+  async _startupSync() {
+    if (!ApiService._token) return;
+    if (this._syncing) return;
+    this._syncing = true;
+    try {
+      // 1. 拉取云端数据
+      var serverData = await ApiService.getData();
+      if (serverData && (serverData.bookmarks.length > 0 || serverData.folders.length > 0)) {
+        // 2. 合并：同 ID 时间戳大的胜出
+        this._mergeWithServer(serverData);
+      }
+      // 3. 推送合并后的完整数据到云端（last-write-wins）
+      if (this.state.bookmarks.length > 0 || this.state.folders.length > 0) {
+        var result = await ApiService.sync(this.state.bookmarks, this.state.folders);
+        if (result) this._applyApiData(result);
+      }
+    } catch(e) {
+      // API 不可用时静默
+    }
+    this._syncing = false;
+    this.render();
+  },
+
+  _beforeunloadSync() {
+    if (!ApiService._token) return;
+    var self = this;
+    var payload = JSON.stringify({
+      bookmarks: self.state.bookmarks.map(function(b) {
+        return {
+          id: b.id, url: b.url, title: b.title || '',
+          folder_id: b.folderId || null, folder: '',
+          click_count: b.clickCount || 0,
+          added_at: b.createdAt || 0, updated_at: b.updatedAt || 0
+        };
+      }),
+      folders: self.state.folders.map(function(f) {
+        return {
+          id: f.id, name: f.name, parent_id: f.parentId || null,
+          color: f.color || '', created_at: f.createdAt || 0, updated_at: f.updatedAt || 0
+        };
+      })
+    });
+    try {
+      fetch('/api/sync', {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Authorization': 'Bearer ' + ApiService._token,
+          'Content-Type': 'application/json'
+        },
+        body: payload
+      });
+    } catch(e) {}
+  },
+
+  manualBackup() {
+    if (!ApiService._token) { App.notify('请先登录', 'warning'); return; }
+    var self = this;
+    var btn = document.getElementById('btnBackup');
+    btn.disabled = true;
+    btn.style.opacity = '.5';
+    var localBm = self.state.bookmarks.length;
+    var localFd = self.state.folders.length;
+    App.notify('正在备份到云端 (' + localBm + ' 条书签)...', 'info');
+    ApiService.sync(self.state.bookmarks, self.state.folders).then(function(result) {
+      var srvBm = result.bookmarks.length;
+      var srvFd = result.folders.length;
+      var changed = srvBm !== localBm || srvFd !== localFd;
+      self._applyApiData(result);
+      var msg = '备份成功 · 云端 ' + srvBm + ' 条书签 / ' + srvFd + ' 个文件夹';
+      if (changed) {
+        self._verifyBackup(result, localBm, localFd).then(function(diff) {
+          msg += ' (' + diff.added + ' 新增, ' + diff.updated + ' 更新, ' + diff.deleted + ' 删除)';
+          App.notify(msg, 'success');
+        }).catch(function() {
+          App.notify(msg, 'success');
+        });
+      } else {
+        msg += ' · 与本地一致';
+        App.notify(msg, 'success');
+      }
+    }).catch(function(e) {
+      App.notify('备份失败: ' + e.message, 'error');
+    }).finally(function() {
+      btn.disabled = false;
+      btn.style.opacity = '';
+    });
+  },
+
+  _verifyBackup(result, localBm, localFd) {
+    var self = this;
+    return new Promise(function(resolve) {
+      var serverBmIds = {};
+      (result.bookmarks || []).forEach(function(b) { serverBmIds[b.id] = b; });
+      var serverFdIds = {};
+      (result.folders || []).forEach(function(f) { serverFdIds[f.id] = f; });
+      var localBmIds = {};
+      self.state.bookmarks.forEach(function(b) { localBmIds[b.id] = b; });
+      var localFdIds = {};
+      self.state.folders.forEach(function(f) { localFdIds[f.id] = f; });
+      var added = 0, updated = 0, deleted = 0;
+      for (var id in serverBmIds) {
+        if (!localBmIds[id]) added++;
+        else if (serverBmIds[id].updated_at > (localBmIds[id].updatedAt || 0)) updated++;
+      }
+      for (var id in localBmIds) {
+        if (!serverBmIds[id]) deleted++;
+      }
+      for (var id in serverFdIds) {
+        if (!localFdIds[id]) added++;
+        else if (serverFdIds[id].updated_at > (localFdIds[id].updatedAt || 0)) updated++;
+      }
+      for (var id in localFdIds) {
+        if (!serverFdIds[id]) deleted++;
+      }
+      resolve({ added: added, updated: updated, deleted: deleted });
+    });
+  },
+
+  _bindBeforeUnload() {
+    window.addEventListener('beforeunload', this._beforeunloadSync.bind(this));
+  },
+
+  manualSync() {
+    if (!ApiService._token) { App.notify('请先登录', 'warning'); return; }
+    var self = this;
+    var btn = document.getElementById('btnSync');
+    btn.disabled = true;
+    btn.style.opacity = '.5';
+    var snapBm = self.state.bookmarks.map(function(b) { return { id: b.id, ua: b.updatedAt || 0 }; });
+    var snapFd = self.state.folders.map(function(f) { return { id: f.id, ua: f.updatedAt || 0 }; });
+    App.notify('正在从云端同步...', 'info');
+    ApiService.getData().then(function(serverData) {
+      self._mergeWithServer(serverData);
+      return ApiService.sync(self.state.bookmarks, self.state.folders).then(function(result) {
+        return { result: result, snapBm: snapBm, snapFd: snapFd };
+      });
+    }).then(function(info) {
+      self._applyApiData(info.result);
+      var diff = self._diffSync(info.result, info.snapBm, info.snapFd);
+      var msg = '同步完成 · ' + info.result.bookmarks.length + ' 条书签 / ' + info.result.folders.length + ' 个文件夹';
+      if (diff.total === 0) {
+        msg += ' · 与云端一致';
+        App.notify(msg, 'success');
+      } else {
+        msg += ' (新增 ' + diff.added + ', 更新 ' + diff.updated + ', 删除 ' + diff.deleted + ')';
+        App.notify(msg, 'success');
+      }
+    }).catch(function(e) {
+      App.notify('同步失败: ' + e.message, 'error');
+    }).finally(function() {
+      btn.disabled = false;
+      btn.style.opacity = '';
+    });
+  },
+
+  _diffSync(result, snapBm, snapFd) {
+    var snapBmMap = {}, snapFdMap = {};
+    snapBm.forEach(function(s) { snapBmMap[s.id] = s.ua; });
+    snapFd.forEach(function(s) { snapFdMap[s.id] = s.ua; });
+    var srvBmMap = {}, srvFdMap = {};
+    (result.bookmarks || []).forEach(function(b) { srvBmMap[b.id] = b.updated_at || 0; });
+    (result.folders || []).forEach(function(f) { srvFdMap[f.id] = f.updated_at || 0; });
+    var added = 0, updated = 0, deleted = 0;
+    for (var id in srvBmMap) {
+      if (!snapBmMap[id]) added++;
+      else if (srvBmMap[id] > snapBmMap[id]) updated++;
+    }
+    for (var id in snapBmMap) { if (!srvBmMap[id]) deleted++; }
+    for (var id in srvFdMap) {
+      if (!snapFdMap[id]) added++;
+      else if (srvFdMap[id] > snapFdMap[id]) updated++;
+    }
+    for (var id in snapFdMap) { if (!srvFdMap[id]) deleted++; }
+    return { added: added, updated: updated, deleted: deleted, total: added + updated + deleted };
+  },
+
   refreshData() {
     this.state.bookmarks = Store.getBookmarks();
     this.state.folders = Store.getFolders();
+    this._debounceSync();
   },
 
   toggleGrouping(mode) {
