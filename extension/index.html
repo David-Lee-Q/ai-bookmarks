@@ -990,7 +990,7 @@ const ApiService = {
 
   isOnline() { return this._online; },
 
-  async sync(bookmarks, folders) {
+   async sync(bookmarks, folders, deletedBmIds, deletedFdIds) {
     const bms = (bookmarks || []).map(b => ({
       id: b.id, url: b.url, title: b.title || '',
       folder_id: b.folderId || b.folder_id || null,
@@ -1006,7 +1006,11 @@ const ApiService = {
     }));
     return await this._fetch('/api/sync', {
       method: 'POST', headers: this._headers(),
-      body: JSON.stringify({ bookmarks: bms, folders: fds })
+      body: JSON.stringify({
+        bookmarks: bms, folders: fds,
+        deleted_bookmark_ids: deletedBmIds || [],
+        deleted_folder_ids: deletedFdIds || []
+      })
     });
   },
 
@@ -1025,6 +1029,8 @@ const Store = {
     this._folderKey = 'bm_data_' + userId + '_folders';
     localStorage.removeItem('bm_data_' + userId + '_orig_bookmarks');
     this._dedupFolders();
+    try { this._deletedBmIds = JSON.parse(localStorage.getItem('bm_data_' + userId + '_del_bm') || '[]'); } catch(e) { this._deletedBmIds = []; }
+    try { this._deletedFdIds = JSON.parse(localStorage.getItem('bm_data_' + userId + '_del_fd') || '[]'); } catch(e) { this._deletedFdIds = []; }
   },
 
   _dedupFolders() {
@@ -1104,15 +1110,25 @@ const Store = {
     return list[idx];
   },
 
+  _deletedBmIds: [],
+  _deletedFdIds: [],
+
   deleteBookmark(id) {
     const list = this.getBookmarks().filter(b => b.id !== id);
     this._saveBookmarks(list);
+    this._deletedBmIds.push(id);
+    try { localStorage.setItem('bm_data_' + this._userId + '_del_bm', JSON.stringify(this._deletedBmIds)); } catch(e) {}
   },
 
   deleteBookmarks(ids) {
     const idSet = new Set(ids);
     const list = this.getBookmarks().filter(b => !idSet.has(b.id));
     this._saveBookmarks(list);
+    var self = this;
+    ids.forEach(function(id) {
+      if (self._deletedBmIds.indexOf(id) === -1) self._deletedBmIds.push(id);
+    });
+    try { localStorage.setItem('bm_data_' + this._userId + '_del_bm', JSON.stringify(this._deletedBmIds)); } catch(e) {}
   },
 
   incrementClick(id) {
@@ -1141,6 +1157,8 @@ const Store = {
   },
 
   deleteFolder(id) {
+    this._deletedFdIds.push(id);
+    try { localStorage.setItem('bm_data_' + this._userId + '_del_fd', JSON.stringify(this._deletedFdIds)); } catch(e) {}
     const folders = this.getFolders();
     const bookmarks = this.getBookmarks();
     const childFolders = folders.filter(f => f.parentId === id);
@@ -1827,7 +1845,7 @@ const App = {
     if (!ApiService._token || this._syncing) return;
     this._syncing = true;
     var self = this;
-    ApiService.sync(self.state.bookmarks, self.state.folders).then(function(result) {
+    ApiService.sync(self.state.bookmarks, self.state.folders, Store._deletedBmIds, Store._deletedFdIds).then(function(result) {
       if (result) self._applyApiData(result);
     }).catch(function() {}).finally(function() {
       self._syncing = false;
@@ -1843,7 +1861,7 @@ const App = {
       if (serverData && (serverData.bookmarks.length > 0 || serverData.folders.length > 0)) {
         self._mergeWithServer(serverData);
       }
-      return ApiService.sync(self.state.bookmarks, self.state.folders);
+      return ApiService.sync(self.state.bookmarks, self.state.folders, Store._deletedBmIds, Store._deletedFdIds);
     }).then(function(result) {
       if (result) self._applyApiData(result);
       self.render();

@@ -44,7 +44,8 @@ def init_db():
             parent_id  TEXT,
             color      TEXT DEFAULT '',
             created_at INTEGER NOT NULL,
-            updated_at INTEGER DEFAULT 0
+            updated_at INTEGER DEFAULT 0,
+            deleted_at INTEGER DEFAULT 0
         );
         CREATE TABLE IF NOT EXISTS bookmarks (
             id         TEXT PRIMARY KEY,
@@ -54,11 +55,20 @@ def init_db():
             folder_id  TEXT,
             click_count INTEGER DEFAULT 0,
             added_at   INTEGER NOT NULL,
-            updated_at INTEGER DEFAULT 0
+            updated_at INTEGER DEFAULT 0,
+            deleted_at INTEGER DEFAULT 0
         );
         CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON bookmarks(user_id);
         CREATE INDEX IF NOT EXISTS idx_folders_user ON folders(user_id);
     """)
+    try:
+        db.execute("ALTER TABLE folders ADD COLUMN deleted_at INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        db.execute("ALTER TABLE bookmarks ADD COLUMN deleted_at INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
     db.commit()
     db.close()
 
@@ -120,6 +130,8 @@ class SyncFolder(BaseModel):
 class SyncRequest(BaseModel):
     bookmarks: list[SyncBookmark] = []
     folders: list[SyncFolder] = []
+    deleted_bookmark_ids: list[str] = []
+    deleted_folder_ids: list[str] = []
 
 class TokenResponse(BaseModel):
     token: str
@@ -181,50 +193,60 @@ def login(req: AuthRequest):
 @app.post("/api/sync")
 def sync(req: SyncRequest, request: Request):
     uid = get_user_id(request)
+    srv_time = now_ms()
     db = get_db()
     try:
-        # --- merge folders: last-write-wins ---
-        server_folders = {r["id"]: dict(r) for r in
-            db.execute("SELECT id,name,parent_id,color,created_at,COALESCE(updated_at,0) as updated_at FROM folders WHERE user_id=?", (uid,)).fetchall()}
-        req_folder_ids = set()
-        fd_name_map = {r["name"]: r["id"] for r in server_folders.values()}
-        for f in req.folders:
-            req_folder_ids.add(f.id)
-            uat = f.updated_at or now_ms()
-            existing = server_folders.get(f.id)
-            if existing and existing["updated_at"] >= uat:
-                continue
-            db.execute("INSERT INTO folders (id,user_id,name,parent_id,color,created_at,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET user_id=?,name=?,parent_id=?,color=?,updated_at=?,created_at=? WHERE folders.updated_at < ?",
-                       (f.id, uid, f.name, f.parent_id, f.color, f.created_at or uat, uat, uid, f.name, f.parent_id, f.color, uat, f.created_at or uat, uat))
-        for fid in list(server_folders.keys()):
-            if fid not in req_folder_ids:
-                db.execute("DELETE FROM folders WHERE id=? AND user_id=?", (fid, uid))
-        fd_name_map = {r["name"]: r["id"] for r in
-            db.execute("SELECT id,name FROM folders WHERE user_id=?", (uid,)).fetchall()}
+        # --- soft-delete folders ---
+        if req.deleted_folder_ids:
+            placeholders = ','.join('?' for _ in req.deleted_folder_ids)
+            db.execute(f"UPDATE folders SET deleted_at=?, updated_at=? WHERE id IN ({placeholders}) AND user_id=? AND deleted_at = 0",
+                       [srv_time, srv_time] + req.deleted_folder_ids + [uid])
 
-        # --- merge bookmarks: last-write-wins ---
-        server_bms = {r["id"]: dict(r) for r in
-            db.execute("SELECT id,url,title,folder_id,click_count,added_at,COALESCE(updated_at,0) as updated_at FROM bookmarks WHERE user_id=?", (uid,)).fetchall()}
-        req_bm_ids = set()
+        # --- upsert folders: insert or update, server timestamp wins ---
+        fd_name_map = {r["name"]: r["id"] for r in
+            db.execute("SELECT id,name FROM folders WHERE user_id=? AND deleted_at = 0", (uid,)).fetchall()}
+        for f in req.folders:
+            existing = db.execute("SELECT id, updated_at, deleted_at FROM folders WHERE id=? AND user_id=?", (f.id, uid)).fetchone()
+            if existing:
+                if existing["deleted_at"] > 0:
+                    db.execute("UPDATE folders SET name=?, parent_id=?, color=?, created_at=?, updated_at=?, deleted_at=0 WHERE id=? AND user_id=?",
+                               (f.name, f.parent_id, f.color, f.created_at or srv_time, srv_time, f.id, uid))
+                else:
+                    db.execute("UPDATE folders SET name=?, parent_id=?, color=?, updated_at=? WHERE id=? AND user_id=?",
+                               (f.name, f.parent_id, f.color, srv_time, f.id, uid))
+            else:
+                db.execute("INSERT INTO folders (id,user_id,name,parent_id,color,created_at,updated_at,deleted_at) VALUES (?,?,?,?,?,?,?,?)",
+                           (f.id, uid, f.name, f.parent_id, f.color, f.created_at or srv_time, srv_time, 0))
+        fd_name_map = {r["name"]: r["id"] for r in
+            db.execute("SELECT id,name FROM folders WHERE user_id=? AND deleted_at = 0", (uid,)).fetchall()}
+
+        # --- soft-delete bookmarks ---
+        if req.deleted_bookmark_ids:
+            placeholders = ','.join('?' for _ in req.deleted_bookmark_ids)
+            db.execute(f"UPDATE bookmarks SET deleted_at=?, updated_at=? WHERE id IN ({placeholders}) AND user_id=? AND deleted_at = 0",
+                       [srv_time, srv_time] + req.deleted_bookmark_ids + [uid])
+
+        # --- upsert bookmarks: insert or update, server timestamp wins ---
         for b in req.bookmarks:
-            req_bm_ids.add(b.id)
             fid = b.folder_id
             if not fid and b.folder and b.folder in fd_name_map:
                 fid = fd_name_map[b.folder]
-            uat = b.updated_at or now_ms()
-            existing = server_bms.get(b.id)
-            if existing and existing["updated_at"] >= uat:
-                continue
-            db.execute("INSERT INTO bookmarks (id,user_id,url,title,folder_id,click_count,added_at,updated_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET user_id=?,url=?,title=?,folder_id=?,click_count=?,updated_at=?,added_at=? WHERE bookmarks.updated_at < ?",
-                       (b.id, uid, b.url, b.title, fid, b.click_count, b.added_at or uat, uat, uid, b.url, b.title, fid, b.click_count, uat, b.added_at or uat, uat))
-        for bid in list(server_bms.keys()):
-            if bid not in req_bm_ids:
-                db.execute("DELETE FROM bookmarks WHERE id=? AND user_id=?", (bid, uid))
+            existing = db.execute("SELECT id, updated_at, deleted_at FROM bookmarks WHERE id=? AND user_id=?", (b.id, uid)).fetchone()
+            if existing:
+                if existing["deleted_at"] > 0:
+                    db.execute("UPDATE bookmarks SET url=?, title=?, folder_id=?, click_count=?, added_at=?, updated_at=?, deleted_at=0 WHERE id=? AND user_id=?",
+                               (b.url, b.title, fid, b.click_count, b.added_at or srv_time, srv_time, b.id, uid))
+                else:
+                    db.execute("UPDATE bookmarks SET url=?, title=?, folder_id=?, click_count=?, updated_at=? WHERE id=? AND user_id=?",
+                               (b.url, b.title, fid, b.click_count, srv_time, b.id, uid))
+            else:
+                db.execute("INSERT INTO bookmarks (id,user_id,url,title,folder_id,click_count,added_at,updated_at,deleted_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                           (b.id, uid, b.url, b.title, fid, b.click_count, b.added_at or srv_time, srv_time, 0))
 
         db.commit()
         return {
-            "folders": [dict(r) for r in db.execute("SELECT id,name,parent_id,color,created_at,COALESCE(updated_at,0) as updated_at FROM folders WHERE user_id=?", (uid,)).fetchall()],
-            "bookmarks": [dict(r) for r in db.execute("SELECT id,url,title,folder_id,click_count,added_at,COALESCE(updated_at,0) as updated_at FROM bookmarks WHERE user_id=?", (uid,)).fetchall()]
+            "folders": [dict(r) for r in db.execute("SELECT id,name,parent_id,color,created_at,COALESCE(updated_at,0) as updated_at FROM folders WHERE user_id=? AND deleted_at = 0", (uid,)).fetchall()],
+            "bookmarks": [dict(r) for r in db.execute("SELECT id,url,title,folder_id,click_count,added_at,COALESCE(updated_at,0) as updated_at FROM bookmarks WHERE user_id=? AND deleted_at = 0", (uid,)).fetchall()]
         }
     finally:
         db.close()
@@ -235,8 +257,8 @@ def get_data(request: Request):
     db = get_db()
     try:
         return {
-            "folders": [dict(r) for r in db.execute("SELECT id,name,parent_id,color,created_at,COALESCE(updated_at,0) as updated_at FROM folders WHERE user_id=?", (uid,)).fetchall()],
-            "bookmarks": [dict(r) for r in db.execute("SELECT id,url,title,folder_id,click_count,added_at,COALESCE(updated_at,0) as updated_at FROM bookmarks WHERE user_id=?", (uid,)).fetchall()]
+            "folders": [dict(r) for r in db.execute("SELECT id,name,parent_id,color,created_at,COALESCE(updated_at,0) as updated_at FROM folders WHERE user_id=? AND deleted_at = 0", (uid,)).fetchall()],
+            "bookmarks": [dict(r) for r in db.execute("SELECT id,url,title,folder_id,click_count,added_at,COALESCE(updated_at,0) as updated_at FROM bookmarks WHERE user_id=? AND deleted_at = 0", (uid,)).fetchall()]
         }
     finally:
         db.close()

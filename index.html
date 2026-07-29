@@ -996,7 +996,7 @@ const ApiService = {
 
   setToken(token) { this._token = token; },
 
-  async sync(bookmarks, folders) {
+  async sync(bookmarks, folders, deletedBmIds, deletedFdIds) {
     var bmPayload = bookmarks.map(function(b) {
       return {
         id: b.id, url: b.url, title: b.title || '',
@@ -1013,7 +1013,11 @@ const ApiService = {
     });
     return await this._fetch('/api/sync', {
       method: 'POST', headers: this._headers(true),
-      body: JSON.stringify({ bookmarks: bmPayload, folders: fdPayload })
+      body: JSON.stringify({
+        bookmarks: bmPayload, folders: fdPayload,
+        deleted_bookmark_ids: deletedBmIds || [],
+        deleted_folder_ids: deletedFdIds || []
+      })
     });
   },
 
@@ -1033,12 +1037,21 @@ const ApiService = {
 const Store = {
   _userId: null,
 
+  _deletedBmIds: [],
+  _deletedFdIds: [],
+
   init(userId) {
     this._userId = userId;
     this._key = 'bm_data_' + userId + '_bookmarks';
     this._folderKey = 'bm_data_' + userId + '_folders';
     localStorage.removeItem('bm_data_' + userId + '_orig_bookmarks');
     this._dedupFolders();
+    try {
+      this._deletedBmIds = JSON.parse(localStorage.getItem('bm_data_' + userId + '_del_bm') || '[]');
+    } catch(e) { this._deletedBmIds = []; }
+    try {
+      this._deletedFdIds = JSON.parse(localStorage.getItem('bm_data_' + userId + '_del_fd') || '[]');
+    } catch(e) { this._deletedFdIds = []; }
   },
 
   _dedupFolders() {
@@ -1121,12 +1134,18 @@ const Store = {
   deleteBookmark(id) {
     const list = this.getBookmarks().filter(b => b.id !== id);
     this._saveBookmarks(list);
+    this._deletedBmIds.push(id);
+    localStorage.setItem('bm_data_' + this._userId + '_del_bm', JSON.stringify(this._deletedBmIds));
   },
 
   deleteBookmarks(ids) {
     const idSet = new Set(ids);
     const list = this.getBookmarks().filter(b => !idSet.has(b.id));
     this._saveBookmarks(list);
+    ids.forEach(function(id) {
+      if (this._deletedBmIds.indexOf(id) === -1) this._deletedBmIds.push(id);
+    }.bind(this));
+    localStorage.setItem('bm_data_' + this._userId + '_del_bm', JSON.stringify(this._deletedBmIds));
   },
 
   incrementClick(id) {
@@ -1155,6 +1174,8 @@ const Store = {
   },
 
   deleteFolder(id) {
+    this._deletedFdIds.push(id);
+    localStorage.setItem('bm_data_' + this._userId + '_del_fd', JSON.stringify(this._deletedFdIds));
     const folders = this.getFolders();
     const bookmarks = this.getBookmarks();
     const childFolders = folders.filter(f => f.parentId === id);
@@ -1850,8 +1871,8 @@ const App = {
     if (!ApiService._token || this._syncing) return;
     this._syncing = true;
     try {
-      var result = await ApiService.sync(this.state.bookmarks, this.state.folders);
-      if (result) this._applyApiData(result);
+      var result = await ApiService.sync(this.state.bookmarks, this.state.folders, Store._deletedBmIds, Store._deletedFdIds);
+      if (result) { this._applyApiData(result); Store._deletedBmIds = []; Store._deletedFdIds = []; localStorage.setItem('bm_data_' + Store._userId + '_del_bm', '[]'); localStorage.setItem('bm_data_' + Store._userId + '_del_fd', '[]'); }
     } catch(e) {
       App.notify('同步失败: ' + e.message, 'warning');
     }
@@ -1869,11 +1890,9 @@ const App = {
         // 2. 合并：同 ID 时间戳大的胜出
         this._mergeWithServer(serverData);
       }
-      // 3. 推送合并后的完整数据到云端（last-write-wins）
-      if (this.state.bookmarks.length > 0 || this.state.folders.length > 0) {
-        var result = await ApiService.sync(this.state.bookmarks, this.state.folders);
-        if (result) this._applyApiData(result);
-      }
+      // 3. 推送合并后的完整数据到云端
+      var result2 = await ApiService.sync(this.state.bookmarks, this.state.folders, Store._deletedBmIds, Store._deletedFdIds);
+      if (result2) { this._applyApiData(result2); Store._deletedBmIds = []; Store._deletedFdIds = []; localStorage.setItem('bm_data_' + Store._userId + '_del_bm', '[]'); localStorage.setItem('bm_data_' + Store._userId + '_del_fd', '[]'); }
     } catch(e) {
       // API 不可用时静默
     }
@@ -1898,7 +1917,9 @@ const App = {
           id: f.id, name: f.name, parent_id: f.parentId || null,
           color: f.color || '', created_at: f.createdAt || 0, updated_at: f.updatedAt || 0
         };
-      })
+      }),
+      deleted_bookmark_ids: Store._deletedBmIds || [],
+      deleted_folder_ids: Store._deletedFdIds || []
     });
     try {
       fetch('/api/sync', {
@@ -1922,7 +1943,7 @@ const App = {
     var localBm = self.state.bookmarks.length;
     var localFd = self.state.folders.length;
     App.notify('正在备份到云端 (' + localBm + ' 条书签)...', 'info');
-    ApiService.sync(self.state.bookmarks, self.state.folders).then(function(result) {
+    ApiService.sync(self.state.bookmarks, self.state.folders, Store._deletedBmIds, Store._deletedFdIds).then(function(result) {
       var srvBm = result.bookmarks.length;
       var srvFd = result.folders.length;
       var changed = srvBm !== localBm || srvFd !== localFd;
@@ -1992,7 +2013,7 @@ const App = {
     App.notify('正在从云端同步...', 'info');
     ApiService.getData().then(function(serverData) {
       self._mergeWithServer(serverData);
-      return ApiService.sync(self.state.bookmarks, self.state.folders).then(function(result) {
+      return ApiService.sync(self.state.bookmarks, self.state.folders, Store._deletedBmIds, Store._deletedFdIds).then(function(result) {
         return { result: result, snapBm: snapBm, snapFd: snapFd };
       });
     }).then(function(info) {
