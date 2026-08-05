@@ -1397,6 +1397,94 @@ const ImportService = {
     } catch { return ''; }
   },
 
+  parseMd(text) {
+    const bookmarks = [];
+    const folders = [];
+    const headingStack = [];
+    const lines = text.split('\n');
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        const name = headingMatch[2].trim().replace(/\s*\{[^}]*\}\s*$/, '');
+        while (headingStack.length && headingStack[headingStack.length - 1].level >= level) {
+          headingStack.pop();
+        }
+        const parent = headingStack.length ? headingStack[headingStack.length - 1].id : null;
+        const folder = {
+          id: 'imported_' + Math.random().toString(36).slice(2),
+          name: name,
+          parentId: parent
+        };
+        folders.push(folder);
+        headingStack.push({ id: folder.id, level: level });
+        continue;
+      }
+
+      const currentFolder = headingStack.length ? headingStack[headingStack.length - 1].id : null;
+
+      const listLinkMatches = [...line.matchAll(/[-*]\s+\[([^\]]+)\]\(([^)]+)\)/g)];
+      if (listLinkMatches.length) {
+        for (const m of listLinkMatches) {
+          const href = m[2].trim();
+          if (!href || href.startsWith('javascript:') || href.startsWith('#')) continue;
+          bookmarks.push({
+            url: href,
+            title: m[1].trim() || href,
+            description: '',
+            tags: [],
+            folderId: currentFolder,
+            favicon: ImportService._guessFavicon(href),
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+        continue;
+      }
+
+      const inlineLinkMatches = [...line.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];
+      if (inlineLinkMatches.length) {
+        for (const m of inlineLinkMatches) {
+          const href = m[2].trim();
+          if (!href || href.startsWith('javascript:') || href.startsWith('#')) continue;
+          bookmarks.push({
+            url: href,
+            title: m[1].trim() || href,
+            description: '',
+            tags: [],
+            folderId: currentFolder,
+            favicon: ImportService._guessFavicon(href),
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+      }
+    }
+
+    const seen = new Set();
+    const uniqueFolders = [];
+    for (const f of folders) {
+      const key = f.name + '_' + f.parentId;
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueFolders.push(f);
+      }
+    }
+
+    const seenUrls = new Set();
+    const uniqueBookmarks = [];
+    for (const b of bookmarks) {
+      if (!seenUrls.has(b.url)) {
+        seenUrls.add(b.url);
+        uniqueBookmarks.push(b);
+      }
+    }
+
+    return { bookmarks: uniqueBookmarks, folders: uniqueFolders, stats: { totalBookmarks: uniqueBookmarks.length, totalFolders: uniqueFolders.length } };
+  },
+
   aiClassify(bookmarks) {
     const rules = [
       {
@@ -3113,13 +3201,13 @@ const App = {
   importBookmarks() {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.html,.htm';
+    input.accept = '.html,.htm,.md,.markdown';
     input.onchange = async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       try {
         const text = await file.text();
-        const parsed = ImportService.parseHTML(text);
+        const parsed = file.name.toLowerCase().endsWith('.md') || file.name.toLowerCase().endsWith('.markdown') ? ImportService.parseMd(text) : ImportService.parseHTML(text);
         if (parsed.bookmarks.length === 0) {
           this.notify('未在文件中找到有效书签', 'error');
           return;

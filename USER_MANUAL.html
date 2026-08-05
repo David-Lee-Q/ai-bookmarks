@@ -247,7 +247,7 @@
 
 <div class="section" id="s3">
   <h2>3. 导入书签</h2>
-  <p>支持从 Chrome、Firefox、Edge 等浏览器导出的 HTML 书签文件批量导入。</p>
+  <p>支持从 Chrome、Firefox、Edge 等浏览器导出的 HTML 书签文件批量导入，同时也支持 Markdown (.md) 文件导入。</p>
 
   <h3 id="s3-a">从浏览器导出书签</h3>
   <table>
@@ -279,6 +279,15 @@
   </ol>
 
   <p>导入后的文件夹结构保留浏览器中的原始层级。系统自动进行文件夹去重、备份原始结构，可供后续在原始/AI 分组之间自由切换。</p>
+
+  <h4>导入 Markdown 文件</h4>
+  <p>支持直接导入 <code>.md</code> / <code>.markdown</code> 文件。解析规则：</p>
+  <ul>
+    <li><strong>标题（# ## ###）</strong>：自动创建为文件夹，层级关系由标题级别决定</li>
+    <li><strong>列表链接（- [标题](URL)）</strong>：解析为书签，归属当前最新标题对应的文件夹</li>
+    <li><strong>行内链接（[标题](URL)）</strong>：正文中的任意标准 Markdown 链接同样被解析为书签</li>
+    <li>相同 URL 自动去重，相同名称的文件夹自动去重</li>
+  </ul>
 </div>
 
 <div class="section" id="s4">
