@@ -209,6 +209,9 @@ def sync(req: SyncRequest, request: Request):
             existing = db.execute("SELECT id, updated_at, deleted_at FROM folders WHERE id=? AND user_id=?", (f.id, uid)).fetchone()
             if existing:
                 if existing["deleted_at"] > 0:
+                    # stale client copy (older than the deletion) must not resurrect the folder
+                    if (f.updated_at or 0) <= existing["deleted_at"]:
+                        continue
                     db.execute("UPDATE folders SET name=?, parent_id=?, color=?, created_at=?, updated_at=?, deleted_at=0 WHERE id=? AND user_id=?",
                                (f.name, f.parent_id, f.color, f.created_at or srv_time, srv_time, f.id, uid))
                 else:
@@ -234,6 +237,9 @@ def sync(req: SyncRequest, request: Request):
             existing = db.execute("SELECT id, updated_at, deleted_at FROM bookmarks WHERE id=? AND user_id=?", (b.id, uid)).fetchone()
             if existing:
                 if existing["deleted_at"] > 0:
+                    # stale client copy (older than the deletion) must not resurrect the bookmark
+                    if (b.updated_at or 0) <= existing["deleted_at"]:
+                        continue
                     db.execute("UPDATE bookmarks SET url=?, title=?, folder_id=?, click_count=?, added_at=?, updated_at=?, deleted_at=0 WHERE id=? AND user_id=?",
                                (b.url, b.title, fid, b.click_count, b.added_at or srv_time, srv_time, b.id, uid))
                 else:
@@ -242,6 +248,12 @@ def sync(req: SyncRequest, request: Request):
             else:
                 db.execute("INSERT INTO bookmarks (id,user_id,url,title,folder_id,click_count,added_at,updated_at,deleted_at) VALUES (?,?,?,?,?,?,?,?,?)",
                            (b.id, uid, b.url, b.title, fid, b.click_count, b.added_at or srv_time, srv_time, 0))
+
+        # --- drop dangling references to folders that are deleted or unknown ---
+        db.execute("UPDATE folders SET parent_id=NULL WHERE user_id=? AND deleted_at=0 AND parent_id IS NOT NULL "
+                   "AND parent_id NOT IN (SELECT id FROM folders WHERE user_id=? AND deleted_at=0)", (uid, uid))
+        db.execute("UPDATE bookmarks SET folder_id=NULL WHERE user_id=? AND deleted_at=0 AND folder_id IS NOT NULL "
+                   "AND folder_id NOT IN (SELECT id FROM folders WHERE user_id=? AND deleted_at=0)", (uid, uid))
 
         db.commit()
         return {
